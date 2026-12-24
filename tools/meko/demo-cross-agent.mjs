@@ -26,7 +26,7 @@
 //        produce the same code, the demo proves nothing, and it says so.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { callTool, datapackId, metrics, newConversation, requireReady } from './meko.mjs';
@@ -61,6 +61,36 @@ function save(name, file, text) {
   mkdirSync(dir, { recursive: true });
   // Always redacted: these files are committed. See tools/agents/redact.mjs.
   writeFileSync(path.join(dir, file), redact(text, REPO));
+}
+
+/**
+ * Keep the files the agent actually added or changed, next to its log.
+ *
+ * The workspace itself is gitignored — it is a copy of the service plus whatever node_modules the
+ * agent installed — but the diff is the evidence for every claim this demo makes, so it has to be
+ * committed rather than deleted with the workspace.
+ */
+function captureChanges(name, workspace) {
+  const pristine = path.join(REPO, 'sample-project');
+  const dest = path.join(OUT, name, 'changed');
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      if (['node_modules', '.git', 'dist'].includes(e.name)) return [];
+      const full = path.join(dir, e.name);
+      return e.isDirectory() ? walk(full) : [path.relative(workspace, full)];
+    });
+
+  const changed = [];
+  for (const rel of walk(workspace)) {
+    const theirs = path.join(pristine, rel);
+    const mine = path.join(workspace, rel);
+    if (existsSync(theirs) && readFileSync(theirs, 'utf8') === readFileSync(mine, 'utf8')) continue;
+    changed.push(rel);
+    const to = path.join(dest, rel);
+    mkdirSync(path.dirname(to), { recursive: true });
+    execFileSync('cp', [mine, to]);
+  }
+  return changed;
 }
 
 const AGENT_A_TASK = `
@@ -158,6 +188,7 @@ async function main({ skipControl }) {
   });
   save('agent-a-claude', 'stdout.txt', a.stdout);
   save('agent-a-claude', 'stderr.txt', a.stderr);
+  captureChanges('agent-a-claude', wsA);
   log(`  exit ${a.exitCode}${a.timedOut ? ' (TIMED OUT)' : ''} in ${Math.round(a.durationMs / 1000)}s`);
 
   // What did it actually record?
@@ -218,6 +249,7 @@ async function main({ skipControl }) {
   });
   save('agent-b-codex', 'stdout.txt', b.stdout);
   save('agent-b-codex', 'stderr.txt', b.stderr);
+  captureChanges('agent-b-codex', wsB);
   log(`  exit ${b.exitCode}${b.timedOut ? ' (TIMED OUT)' : ''} in ${Math.round(b.durationMs / 1000)}s`);
 
   // ---------------------------------------------------------------- Act 4
@@ -256,6 +288,7 @@ async function main({ skipControl }) {
     });
     save('agent-b-codex-control', 'stdout.txt', c.stdout);
     save('agent-b-codex-control', 'stderr.txt', c.stderr);
+    captureChanges('agent-b-codex-control', wsC);
     const hitC = markersPresent(wsC, markers);
     log(`  exit ${c.exitCode} in ${Math.round(c.durationMs / 1000)}s`);
     log(`  ${hitC.length}/${markers.length} markers present without the datapack`);

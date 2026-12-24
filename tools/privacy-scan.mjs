@@ -22,6 +22,11 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // human at review time, not by this script.
 const ALLOWED = new Map([
   ['tools/agents/redact.mjs', 'defines the redaction patterns'],
+  [
+    'tools/agents/test/redact.test.mjs',
+    'test fixtures: invented paths (/Users/someone, /Users/a) that must stay literal for the ' +
+      'assertions to mean anything',
+  ],
   ['tools/privacy-scan.mjs', 'this file: imports and documents them'],
   ['scripts/check.sh', 'invokes this scan'],
   ['CONTRIBUTING.md', 'states the no-home-paths rule, quoting the shape it forbids'],

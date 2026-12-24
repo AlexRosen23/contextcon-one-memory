@@ -8,11 +8,15 @@
 // tasks where the agent produced no change at all are called out rather than averaged in, because
 // a no-op scores zero violations and would otherwise look like a win.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const pct = (a, b) => (b === 0 ? '—' : `${Math.round(((b - a) / b) * 100)}%`);
+const pct = (a, b) => {
+  if (b === 0 && a === 0) return 'no violations in either condition';
+  if (b === 0) return 'none to begin with';
+  return `${Math.round(((b - a) / b) * 100)}% fewer`;
+};
 
 function byCell(results) {
   const cells = new Map();
@@ -98,12 +102,20 @@ function markdown(r) {
       `${meta.repeat} attempt(s) per cell · generated ${meta.generated_at}`,
     '',
   );
+  if (meta.partial) {
+    out.push(
+      `> **This run is incomplete.** It was assembled from the ${meta.partial} cell(s) that had`,
+      '> finished, out of 20 (ten tasks × two conditions). Treat everything below as provisional;',
+      '> re-run `scripts/bench.sh --run-id ' + `${meta.run_id}\` to resume it, then regenerate.`,
+      '',
+    );
+  }
   out.push(
     'Each task was run from a pristine copy of `sample-project`, once with the `berthwise-context`',
     'datapack connected and once with no datapack and no team context at all. Violations are',
     'counted by `tools/standards-checker` over **only the files the agent added or modified**.',
     'Raw logs, the agent\'s changed files and the per-run JSON are committed under',
-    `\`bench/runs/bench-${meta.run_id}/\`.`,
+    `\`bench/runs/${meta.run_dir ?? `bench-${meta.run_id}`}/\`.`,
     '',
   );
 
@@ -140,7 +152,7 @@ function markdown(r) {
   out.push(
     `- **Standards violations:** ${num(totals.violations_without)} without the datapack → ` +
       `${num(totals.violations_with)} with it ` +
-      `(${pct(totals.violations_with, totals.violations_without)} fewer)`,
+      `— ${pct(totals.violations_with, totals.violations_without)}`,
   );
   out.push(
     `- **Per task:** better with context on ${totals.better}, unchanged on ${totals.same}, ` +
@@ -198,15 +210,52 @@ function markdown(r) {
   return out.join('\n');
 }
 
+/**
+ * Assemble a run from its per-cell result.json files.
+ *
+ * `results.json` is only written when a run finishes, but each cell writes its own result as it
+ * completes so that a run can be resumed. A run that was interrupted — or is still going — is
+ * therefore summarisable from the cells alone, which is what you want when the thing takes hours.
+ */
+function metaFromRunDir(dir) {
+  const cells = readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(path.join(dir, e.name, 'result.json')))
+    .map((e) => JSON.parse(readFileSync(path.join(dir, e.name, 'result.json'), 'utf8')))
+    .sort((a, b) => (a.task < b.task ? -1 : a.task > b.task ? 1 : 0));
+  if (cells.length === 0) throw new Error(`no completed cells in ${dir}`);
+
+  const tasks = [];
+  for (const c of cells) {
+    if (!tasks.some((t) => t.id === c.task)) {
+      tasks.push({ id: c.task, title: c.title, at_risk: c.at_risk ?? [] });
+    }
+  }
+  return {
+    run_id: path.basename(dir).replace(/^bench-/, ''),
+    partial: cells.length,
+    run_dir: path.basename(dir),
+    generated_at: new Date().toISOString(),
+    agent: cells[0].agent,
+    model: cells[0].model,
+    conditions: [...new Set(cells.map((c) => c.condition))],
+    repeat: Math.max(...cells.map((c) => c.attempt)),
+    datapack: null,
+    tasks,
+    results: cells,
+  };
+}
+
 const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedDirectly) {
   const file = process.argv[2];
   if (!file) {
-    process.stderr.write('usage: report.mjs <results.json> [--out <file.md>]\n');
+    process.stderr.write('usage: report.mjs <results.json | run-dir> [--out <file.md>]\n');
     process.exit(2);
   }
-  const meta = JSON.parse(readFileSync(file, 'utf8'));
+  const meta = statSync(file).isDirectory()
+    ? metaFromRunDir(file)
+    : JSON.parse(readFileSync(file, 'utf8'));
   const r = report(meta);
   const md = markdown(r);
   const outIdx = process.argv.indexOf('--out');
