@@ -172,6 +172,35 @@ async function main({ skipControl }) {
   const env = { MEKO_TOKEN: execFileSync('meko', ['token'], { encoding: 'utf8' }).trim() };
   const summary = { datapack: dp, acts: {} };
 
+  // Clear any reversal decision a previous run of this demo left behind.
+  //
+  // This matters more than it looks. The second time this demo was run, Act 1 produced markers
+  // byte-identical to the first run's — because the first run's decision was still promoted in
+  // the datapack, so Claude Code retrieved it instead of deciding. Correct behaviour for an agent,
+  // and useless as a demonstration that an agent *makes* a decision. Without this step the demo
+  // silently stops testing what it claims to test from its second run onward.
+  const stale = await callTool('memory_search', {
+    query: 'how is a reversal of a payment represented in the ledger',
+    conversation_id: bootstrap,
+    datapack_id: dp,
+    limit: 20,
+  });
+  const staleIds = (stale?.results ?? [])
+    .filter((m) => /MARKERS\s*:/i.test(m.memory ?? ''))
+    .map((m) => m.id);
+  for (const id of staleIds) {
+    await callTool('memory_delete_by_id', {
+      memory_id: id,
+      conversation_id: bootstrap,
+      datapack_id: dp,
+    });
+  }
+  if (staleIds.length > 0) {
+    log(`  Cleared ${staleIds.length} reversal decision(s) from an earlier run, so Act 1 decides`);
+    log('  rather than retrieving its own previous answer.');
+  }
+  summary.cleared_stale_decisions = staleIds.length;
+
   // ---------------------------------------------------------------- Act 1
   act(1, 'Claude Code decides how a reversal is represented');
   const beforeA = (await metrics(dp)).total_requests;

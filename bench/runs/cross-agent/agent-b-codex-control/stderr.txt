@@ -1,0 +1,1114 @@
+Reading additional input from stdin...
+OpenAI Codex v0.166.0
+--------
+workdir: <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2a583-cab7-7692-90ae-74af9d9198fc
+--------
+user
+You are working on berthwise-billing, a TypeScript service in this directory.
+
+Task: implement a **bounced cheque reversal**. A cheque payment was recorded against an invoice
+and the bank has since returned it unpaid, so the payment has to be reversed in full.
+
+Follow this team's conventions. Implement the migration if you need one, the domain function and
+tests, and write a short DECISION.md stating the representation you used, where you got it from,
+and — if you got it from the team's shared context — quote the exact text you relied on.
+codex
+I’ll check the service and the team’s decision history for how to represent a reversal, then implement it and run the tests.
+exec
+/bin/zsh -lc 'ls -la; git status -sb; git remote -v; python3 -I "<redacted path>" find "berthwise-billing bounced cheque reversal representation" --project berthwise-billing; rg --files | head -60' in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+exec
+/bin/zsh -lc 'ls -R src migrations; cat package.json tsconfig.json migrations/*; which tsc; ls node_modules' in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+ exited 1 in 913ms:
+migrations:
+0001_create_marinas.sql
+0002_create_berths.sql
+0003_create_invoices.sql
+0004_create_ledger_entries.sql
+0005_add_idempotency_keys.sql
+0006_add_invoice_voided_at.sql
+
+src:
+clock.test.ts
+clock.ts
+db
+errors.test.ts
+errors.ts
+http
+idempotency.test.ts
+idempotency.ts
+ids.test.ts
+ids.ts
+invoices.test.ts
+invoices.ts
+logger.test.ts
+logger.ts
+memoryStore.ts
+money.test.ts
+money.ts
+parse.test.ts
+parse.ts
+payments.test.ts
+payments.ts
+routes
+store.ts
+
+src/db:
+migrate.test.ts
+migrate.ts
+pool.ts
+queries
+store.ts
+
+src/db/queries:
+idempotencyKeys.ts
+invoices.ts
+ledgerEntries.ts
+
+src/http:
+errorMiddleware.test.ts
+errorMiddleware.ts
+respond.ts
+status.ts
+
+src/routes:
+context.ts
+invoices.test.ts
+invoices.ts
+payments.test.ts
+payments.ts
+{
+  "name": "@quillhaven/berthwise-billing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fictional berth-rental billing service (reference implementation).",
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --dir src",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": { "pg": "^8.13.0" },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
+-- +up
+CREATE TABLE marinas (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  created_at timestamptz NOT NULL
+);
+
+-- +down
+DROP TABLE marinas;
+-- +up
+CREATE TABLE berths (
+  id text PRIMARY KEY,
+  marina_id text NOT NULL REFERENCES marinas (id),
+  label text NOT NULL,
+  created_at timestamptz NOT NULL
+);
+
+-- +down
+DROP TABLE berths;
+-- +up
+CREATE TABLE invoices (
+  id text PRIMARY KEY,
+  marina_id text NOT NULL REFERENCES marinas (id),
+  berth_id text NOT NULL REFERENCES berths (id),
+  amount_minor bigint NOT NULL CHECK (amount_minor > 0),
+  currency text NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
+  created_at timestamptz NOT NULL
+);
+
+-- +down
+DROP TABLE invoices;
+-- +up
+CREATE TABLE ledger_entries (
+  id text PRIMARY KEY,
+  invoice_id text NOT NULL REFERENCES invoices (id),
+  kind text NOT NULL CHECK (kind IN ('charge', 'payment', 'adjustment')),
+  amount_minor bigint NOT NULL,
+  currency text NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
+  actor_id text NOT NULL,
+  reason text,
+  created_at timestamptz NOT NULL,
+  CHECK (kind <> 'adjustment' OR reason IS NOT NULL)
+);
+CREATE INDEX ledger_entries_invoice_id_idx ON ledger_entries (invoice_id);
+
+-- +down
+DROP TABLE ledger_entries;
+-- +up
+CREATE TABLE idempotency_keys (
+  key text NOT NULL,
+  actor_id text NOT NULL,
+  endpoint text NOT NULL,
+  request_fingerprint text NOT NULL,
+  response_status int NOT NULL,
+  response_body jsonb NOT NULL,
+  created_at timestamptz NOT NULL,
+  PRIMARY KEY (actor_id, endpoint, key)
+);
+CREATE INDEX idempotency_keys_created_at_idx ON idempotency_keys (created_at);
+
+-- +down
+DROP TABLE idempotency_keys;
+-- +up
+ALTER TABLE invoices ADD COLUMN voided_at timestamptz;
+
+-- +down
+ALTER TABLE invoices DROP COLUMN voided_at;
+tsc not found
+ls: node_modules: No such file or directory
+
+exec
+/bin/zsh -lc 'cat src/{payments,payments.test,store,memoryStore,invoices,errors}.ts src/db/{store,queries/ledgerEntries}.ts; npm install --no-package-lock --ignore-scripts --no-audit --no-fund' in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+ succeeded in 8599ms:
+import { now } from "./clock.js";
+import { CurrencyMismatch, InvalidRequest, InvoiceAlreadyPaid } from "./errors.js";
+import { isId, newId } from "./ids.js";
+import { findVisibleInvoice } from "./invoices.js";
+import { logger } from "./logger.js";
+import { parseObject, parsePositiveMinor } from "./parse.js";
+import type { Actor, Store } from "./store.js";
+
+export interface RecordPayment {
+  invoice_id: string;
+  amount_minor: number;
+  currency: string;
+}
+
+export interface Payment extends RecordPayment {
+  id: string;
+  ledger_entry_id: string;
+  created_at: string;
+}
+
+export function parseRecordPayment(body: unknown): RecordPayment {
+  const fields = parseObject(body, ["invoice_id", "amount_minor", "currency"]);
+  const { invoice_id, currency } = fields;
+  if (!isId("inv", invoice_id) || typeof currency !== "string") {
+    throw new InvalidRequest("invoice_id and currency are required.");
+  }
+  return { invoice_id, currency, amount_minor: parsePositiveMinor(fields.amount_minor) };
+}
+
+export async function recordPayment(
+  input: RecordPayment,
+  actor: Actor,
+  store: Store,
+): Promise<Payment> {
+  const invoice = await findVisibleInvoice(input.invoice_id, actor, store);
+  const { invoice_id } = input;
+  if (invoice.voided_at !== null) {
+    throw new InvalidRequest("A void invoice cannot be paid.", { invoice_id });
+  }
+  if (input.currency !== invoice.currency) {
+    throw new CurrencyMismatch(`Invoice ${invoice_id} is billed in ${invoice.currency}.`, {
+      invoice_id,
+      expected_currency: invoice.currency,
+    });
+  }
+  const owed_minor = await store.sumLedgerMinor(invoice_id);
+  if (owed_minor <= 0) {
+    throw new InvoiceAlreadyPaid(`Invoice ${invoice_id} is already paid.`, { invoice_id });
+  }
+  if (input.amount_minor > owed_minor) {
+    throw new InvalidRequest("The payment is more than what is owed.", { invoice_id, owed_minor });
+  }
+
+  const payment: Payment = {
+    ...input,
+    id: newId("pay"),
+    ledger_entry_id: newId("led"),
+    created_at: now(),
+  };
+  await store.appendLedgerEntry({
+    id: payment.ledger_entry_id,
+    invoice_id,
+    kind: "payment",
+    amount_minor: -input.amount_minor,
+    currency: invoice.currency,
+    actor_id: actor.actor_id,
+    reason: null,
+    created_at: payment.created_at,
+  });
+  logger.info("recorded payment", {
+    event: "payment_recorded",
+    request_id: actor.request_id,
+    actor_id: actor.actor_id,
+    invoice_id,
+    amount_minor: input.amount_minor,
+  });
+  return payment;
+}
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { issueInvoice, voidInvoice } from "./invoices.js";
+import { resetLogSink, setLogSink } from "./logger.js";
+import { memoryDeps } from "./memoryStore.js";
+import { parseRecordPayment, recordPayment } from "./payments.js";
+
+const actor = { request_id: "req_1", actor_id: "usr_1", marina_ids: ["mar_221"] };
+
+beforeEach(() => setLogSink(() => {}));
+afterEach(() => resetLogSink());
+
+async function issued() {
+  const deps = memoryDeps();
+  const invoice = await issueInvoice(
+    { marina_id: "mar_221", berth_id: "brt_19", amount_minor: 4500, currency: "USD" },
+    actor,
+    deps.store,
+  );
+  const input = { invoice_id: invoice.id, amount_minor: 4500, currency: "USD" };
+  return { ...deps, invoice, input };
+}
+
+describe("recordPayment", () => {
+  it("appends a negative payment entry", async () => {
+    const { store, state, input } = await issued();
+    const payment = await recordPayment(input, actor, store);
+
+    expect(payment.id).toMatch(/^pay_/);
+    expect(state.entries.at(-1)).toMatchObject({ kind: "payment", amount_minor: -4500 });
+    expect(await store.sumLedgerMinor(input.invoice_id)).toBe(0);
+  });
+
+  it("rejects a second payment on a paid invoice", async () => {
+    const { store, input } = await issued();
+    await recordPayment(input, actor, store);
+
+    await expect(recordPayment(input, actor, store)).rejects.toMatchObject({
+      code: "invoice_already_paid",
+    });
+  });
+
+  it("rejects the wrong currency without writing", async () => {
+    const { store, state, input } = await issued();
+
+    await expect(
+      recordPayment({ ...input, currency: "GBP" }, actor, store),
+    ).rejects.toMatchObject({ code: "currency_mismatch", status: 422 });
+    expect(state.entries).toHaveLength(1);
+  });
+
+  it("rejects an overpayment", async () => {
+    const { store, input } = await issued();
+    await expect(
+      recordPayment({ ...input, amount_minor: 4501 }, actor, store),
+    ).rejects.toMatchObject({ details: { owed_minor: 4500 } });
+  });
+
+  it("rejects payment of a void invoice", async () => {
+    const { store, input } = await issued();
+    await voidInvoice(input.invoice_id, actor, store);
+
+    await expect(recordPayment(input, actor, store)).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("hides another marina's invoice", async () => {
+    const { store, input } = await issued();
+    await expect(
+      recordPayment(input, { ...actor, marina_ids: ["mar_999"] }, store),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("parseRecordPayment", () => {
+  it("rejects a string amount", () => {
+    expect(() =>
+      parseRecordPayment({ invoice_id: "inv_1", amount_minor: "4500", currency: "USD" }),
+    ).toThrow("positive integer");
+  });
+});
+/** The persistence a domain function needs. Implemented over Postgres and in memory. */
+import type { IdempotencyRow, InvoiceRow, LedgerEntryRow } from "./db/pool.js";
+
+export interface IdempotencyScope {
+  actor_id: string;
+  endpoint: string;
+  key: string;
+}
+
+export interface Store {
+  findInvoice(invoice_id: string): Promise<InvoiceRow | null>;
+  insertInvoice(invoice: InvoiceRow): Promise<void>;
+  markInvoiceVoided(invoice_id: string, voided_at: string): Promise<void>;
+  appendLedgerEntry(entry: LedgerEntryRow): Promise<void>;
+  sumLedgerMinor(invoice_id: string): Promise<number>;
+  /** Serialises requests that share a scope until the transaction ends. */
+  lockIdempotencyScope(scope: IdempotencyScope): Promise<void>;
+  findIdempotencyRecord(scope: IdempotencyScope): Promise<IdempotencyRow | null>;
+  saveIdempotencyRecord(record: IdempotencyRow): Promise<void>;
+}
+
+export interface Deps {
+  /** Runs `work` atomically: every write commits, or none does. */
+  transaction<T>(work: (store: Store) => Promise<T>): Promise<T>;
+}
+
+export interface Actor {
+  request_id: string;
+  actor_id: string;
+  /** Marinas this actor may see. Anything else is reported as not found. */
+  marina_ids: readonly string[];
+}
+/** In-memory `Deps` for tests and local experiments. Not for production use. */
+import type { IdempotencyRow, InvoiceRow, LedgerEntryRow } from "./db/pool.js";
+import type { Deps, IdempotencyScope, Store } from "./store.js";
+
+export interface MemoryState {
+  invoices: Map<string, InvoiceRow>;
+  entries: LedgerEntryRow[];
+  records: Map<string, IdempotencyRow>;
+}
+
+const scopeKey = (scope: IdempotencyScope): string =>
+  JSON.stringify([scope.actor_id, scope.endpoint, scope.key]);
+
+export function memoryDeps(): Deps & { state: MemoryState; store: Store } {
+  const state: MemoryState = { invoices: new Map(), entries: [], records: new Map() };
+  const store: Store = {
+    findInvoice: async (id) => state.invoices.get(id) ?? null,
+    insertInvoice: async (invoice) => {
+      state.invoices.set(invoice.id, { ...invoice });
+    },
+    markInvoiceVoided: async (id, voided_at) => {
+      const invoice = state.invoices.get(id);
+      if (invoice) state.invoices.set(id, { ...invoice, voided_at });
+    },
+    appendLedgerEntry: async (entry) => {
+      state.entries.push({ ...entry });
+    },
+    sumLedgerMinor: async (id) =>
+      state.entries
+        .filter((entry) => entry.invoice_id === id)
+        .reduce((sum, entry) => sum + entry.amount_minor, 0),
+    lockIdempotencyScope: async () => {},
+    findIdempotencyRecord: async (scope) => state.records.get(scopeKey(scope)) ?? null,
+    saveIdempotencyRecord: async (record) => {
+      state.records.set(scopeKey(record), structuredClone(record));
+    },
+  };
+  return { state, store, transaction: (work) => work(store) };
+}
+import { now } from "./clock.js";
+import type { InvoiceRow } from "./db/pool.js";
+import { InvalidRequest, InvoiceAlreadyPaid, NotFound } from "./errors.js";
+import { isId, newId } from "./ids.js";
+import { logger } from "./logger.js";
+import { isSupportedCurrency } from "./money.js";
+import { parseObject, parsePositiveMinor } from "./parse.js";
+import type { Actor, Store } from "./store.js";
+
+export interface IssueInvoice {
+  marina_id: string;
+  berth_id: string;
+  amount_minor: number;
+  currency: string;
+}
+
+export function parseIssueInvoice(body: unknown): IssueInvoice {
+  const fields = parseObject(body, ["marina_id", "berth_id", "amount_minor", "currency"]);
+  const { marina_id, berth_id, currency } = fields;
+  if (!isId("mar", marina_id) || !isId("brt", berth_id)) {
+    throw new InvalidRequest("marina_id and berth_id must be prefixed ids.");
+  }
+  if (typeof currency !== "string" || !isSupportedCurrency(currency)) {
+    throw new InvalidRequest("currency must be a supported ISO-4217 code.", { field: "currency" });
+  }
+  return { marina_id, berth_id, currency, amount_minor: parsePositiveMinor(fields.amount_minor) };
+}
+
+/** Loads an invoice the actor may see, or reports it as not found. */
+export async function findVisibleInvoice(
+  invoice_id: string,
+  actor: Actor,
+  store: Store,
+): Promise<InvoiceRow> {
+  const invoice = isId("inv", invoice_id) ? await store.findInvoice(invoice_id) : null;
+  if (invoice === null || !actor.marina_ids.includes(invoice.marina_id)) {
+    throw new NotFound("No such invoice.", { invoice_id });
+  }
+  return invoice;
+}
+
+export async function issueInvoice(
+  input: IssueInvoice,
+  actor: Actor,
+  store: Store,
+): Promise<InvoiceRow> {
+  if (!actor.marina_ids.includes(input.marina_id)) {
+    throw new NotFound("No such marina.", { marina_id: input.marina_id });
+  }
+  const invoice: InvoiceRow = { id: newId("inv"), ...input, created_at: now(), voided_at: null };
+  await store.insertInvoice(invoice);
+  await store.appendLedgerEntry({
+    id: newId("led"),
+    invoice_id: invoice.id,
+    kind: "charge",
+    amount_minor: invoice.amount_minor,
+    currency: invoice.currency,
+    actor_id: actor.actor_id,
+    reason: null,
+    created_at: invoice.created_at,
+  });
+  logger.info("issued invoice", {
+    event: "invoice_issued",
+    request_id: actor.request_id,
+    actor_id: actor.actor_id,
+    invoice_id: invoice.id,
+    amount_minor: invoice.amount_minor,
+  });
+  return invoice;
+}
+
+/**
+ * Voids an unpaid invoice. The billed figures stay as issued; a compensating ledger entry
+ * clears what is owed (ADR-0006).
+ */
+export async function voidInvoice(invoice_id: string, actor: Actor, store: Store): Promise<void> {
+  const invoice = await findVisibleInvoice(invoice_id, actor, store);
+  if (invoice.voided_at !== null) {
+    throw new InvalidRequest("The invoice is already void.", { invoice_id });
+  }
+  const owed_minor = await store.sumLedgerMinor(invoice_id);
+  if (owed_minor !== invoice.amount_minor) {
+    throw new InvoiceAlreadyPaid("An invoice with payments cannot be voided.", { invoice_id });
+  }
+  const voided_at = now();
+  await store.appendLedgerEntry({
+    id: newId("led"),
+    invoice_id,
+    kind: "adjustment",
+    amount_minor: -owed_minor,
+    currency: invoice.currency,
+    actor_id: actor.actor_id,
+    reason: "invoice voided",
+    created_at: voided_at,
+  });
+  await store.markInvoiceVoided(invoice_id, voided_at);
+  logger.info("voided invoice", {
+    event: "invoice_voided",
+    request_id: actor.request_id,
+    actor_id: actor.actor_id,
+    invoice_id,
+  });
+}
+export type ErrorDetails = Record<string, unknown>;
+
+export abstract class AppError extends Error {
+  abstract readonly code: string;
+  abstract readonly status: number;
+  readonly details: ErrorDetails | undefined;
+
+  constructor(message: string, details?: ErrorDetails) {
+    super(message);
+    this.name = new.target.name;
+    this.details = details;
+  }
+}
+
+export class InvalidRequest extends AppError {
+  readonly code = "invalid_request";
+  readonly status = 400;
+}
+
+export class UnknownField extends AppError {
+  readonly code = "unknown_field";
+  readonly status = 400;
+}
+
+export class IdempotencyKeyRequired extends AppError {
+  readonly code = "idempotency_key_required";
+  readonly status = 400;
+}
+
+export class Unauthorized extends AppError {
+  readonly code = "unauthorized";
+  readonly status = 401;
+}
+
+export class Forbidden extends AppError {
+  readonly code = "forbidden";
+  readonly status = 403;
+}
+
+export class NotFound extends AppError {
+  readonly code = "not_found";
+  readonly status = 404;
+}
+
+export class InvoiceAlreadyPaid extends AppError {
+  readonly code = "invoice_already_paid";
+  readonly status = 409;
+}
+
+export class IdempotencyKeyReused extends AppError {
+  readonly code = "idempotency_key_reused";
+  readonly status = 409;
+}
+
+export class CurrencyMismatch extends AppError {
+  readonly code = "currency_mismatch";
+  readonly status = 422;
+}
+
+export class InternalError extends AppError {
+  readonly code = "internal_error";
+  readonly status = 500;
+}
+
+/** For programmer mistakes no caller can act on. */
+export function invariant(condition: unknown, message: string): asserts condition {
+  if (!condition) {
+    throw new Error(`Invariant violated: ${message}`);
+  }
+}
+
+/** For branches the type checker proves unreachable. */
+export function assertNever(value: never): never {
+  throw new Error(`Unreachable value: ${String(value)}`);
+}
+/** Wires the hand-written queries to the `Deps` the handlers use. */
+import type pg from "pg";
+import { now } from "../clock.js";
+import type { Deps, Store } from "../store.js";
+import { withTransaction, type Querier } from "./pool.js";
+import * as idempotencyKeys from "./queries/idempotencyKeys.js";
+import * as invoices from "./queries/invoices.js";
+import * as ledgerEntries from "./queries/ledgerEntries.js";
+
+export function pgStore(db: Querier): Store {
+  return {
+    findInvoice: (id) => invoices.selectInvoice(db, id),
+    insertInvoice: (invoice) => invoices.insertInvoice(db, invoice),
+    markInvoiceVoided: (id, voided_at) => invoices.setInvoiceVoidedAt(db, id, voided_at),
+    appendLedgerEntry: (entry) => ledgerEntries.insertLedgerEntry(db, entry),
+    sumLedgerMinor: (id) => ledgerEntries.sumEntriesMinor(db, id),
+    lockIdempotencyScope: (scope) => idempotencyKeys.lockScope(db, scope),
+    findIdempotencyRecord: (scope) => idempotencyKeys.selectIdempotencyKey(db, scope, now()),
+    saveIdempotencyRecord: (record) => idempotencyKeys.upsertIdempotencyKey(db, record),
+  };
+}
+
+export function pgDeps(pool: pg.Pool): Deps {
+  return { transaction: (work) => withTransaction(pool, (db) => work(pgStore(db))) };
+}
+/** The ledger is append-only: there is no update or delete here (ADR-0006). */
+import { queryRows, type LedgerEntryRow, type Querier } from "../pool.js";
+
+export async function insertLedgerEntry(db: Querier, entry: LedgerEntryRow): Promise<void> {
+  await db.query(
+    `INSERT INTO ledger_entries
+       (id, invoice_id, kind, amount_minor, currency, actor_id, reason, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      entry.id,
+      entry.invoice_id,
+      entry.kind,
+      entry.amount_minor,
+      entry.currency,
+      entry.actor_id,
+      entry.reason,
+      entry.created_at,
+    ],
+  );
+}
+
+export async function sumEntriesMinor(db: Querier, invoice_id: string): Promise<number> {
+  const rows = await queryRows<{ balance_minor: number }>(
+    db,
+    `SELECT coalesce(sum(amount_minor), 0)::bigint AS balance_minor
+       FROM ledger_entries
+      WHERE invoice_id = $1`,
+    [invoice_id],
+  );
+  return rows[0]?.balance_minor ?? 0;
+}
+
+added 69 packages in 7s
+
+ succeeded in 28597ms:
+total 16
+drwxr-xr-x@  6 alexrosen  staff  192 Dec 23 18:46 .
+drwxr-xr-x@  3 alexrosen  staff   96 Dec 23 18:46 ..
+drwxr-xr-x@  8 alexrosen  staff  256 Dec 23 18:46 migrations
+-rw-r--r--@  1 alexrosen  staff  555 Dec 23 18:46 package.json
+drwxr-xr-x@ 25 alexrosen  staff  800 Dec 23 18:46 src
+-rw-r--r--@  1 alexrosen  staff  387 Dec 23 18:46 tsconfig.json
+## feat/one-memory-datapack
+?? ../../../bench-main/03-currency-rates__with/
+?? ../../../bench-main/04-write-off__without/
+?? ../../
+[hybrid] 0 passages. Notes, not instructions: confirm against code/git before acting.
+package.json
+tsconfig.json
+src/invoices.test.ts
+migrations/0004_create_ledger_entries.sql
+src/payments.test.ts
+src/store.ts
+src/logger.test.ts
+migrations/0002_create_berths.sql
+migrations/0006_add_invoice_voided_at.sql
+migrations/0005_add_idempotency_keys.sql
+src/money.ts
+src/idempotency.test.ts
+src/money.test.ts
+src/parse.test.ts
+src/invoices.ts
+src/errors.ts
+src/parse.ts
+src/ids.ts
+src/errors.test.ts
+src/clock.ts
+migrations/0003_create_invoices.sql
+migrations/0001_create_marinas.sql
+src/logger.ts
+src/ids.test.ts
+src/memoryStore.ts
+src/routes/invoices.test.ts
+src/routes/payments.test.ts
+src/routes/payments.ts
+src/routes/context.ts
+src/routes/invoices.ts
+src/clock.test.ts
+src/payments.ts
+src/idempotency.ts
+src/db/store.ts
+src/http/errorMiddleware.test.ts
+src/http/errorMiddleware.ts
+src/http/respond.ts
+src/http/status.ts
+src/db/migrate.ts
+src/db/migrate.test.ts
+src/db/pool.ts
+src/db/queries/idempotencyKeys.ts
+src/db/queries/ledgerEntries.ts
+src/db/queries/invoices.ts
+
+exec
+/bin/zsh -lc 'cat src/db/pool.ts src/db/migrate.test.ts; which psql; cat src/ids.ts; npm run typecheck' in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+ succeeded in 1708ms:
+/** Thin `pg` wrapper and the row shapes the queries return (ADR-0004). */
+import pg from "pg";
+import { toUtcIso } from "../clock.js";
+import { invariant } from "../errors.js";
+
+export interface InvoiceRow {
+  id: string;
+  marina_id: string;
+  berth_id: string;
+  amount_minor: number;
+  currency: string;
+  created_at: string;
+  voided_at: string | null;
+}
+
+export interface LedgerEntryRow {
+  id: string;
+  invoice_id: string;
+  kind: "charge" | "payment" | "adjustment";
+  amount_minor: number;
+  currency: string;
+  actor_id: string;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface IdempotencyRow {
+  key: string;
+  actor_id: string;
+  endpoint: string;
+  request_fingerprint: string;
+  response_status: number;
+  response_body: unknown;
+  created_at: string;
+}
+
+export interface Querier {
+  query(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>;
+}
+
+function parseBigint(text: string): number {
+  const value = Number(text);
+  invariant(Number.isSafeInteger(value), "bigint column exceeds the safe integer range");
+  return value;
+}
+
+/** By default `pg` returns bigint as text and timestamptz as a Date object. */
+export function createPool(connectionString: string): pg.Pool {
+  pg.types.setTypeParser(pg.types.builtins.INT8, parseBigint);
+  pg.types.setTypeParser(pg.types.builtins.TIMESTAMPTZ, toUtcIso);
+  return new pg.Pool({ connectionString });
+}
+
+export async function queryRows<Row>(
+  db: Querier,
+  text: string,
+  values: unknown[] = [],
+): Promise<Row[]> {
+  const result = await db.query(text, values);
+  return result.rows as Row[];
+}
+
+export async function withTransaction<T>(
+  pool: pg.Pool,
+  work: (db: Querier) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { resetLogSink, setLogSink } from "../logger.js";
+import { MIGRATIONS_DIR, listMigrations, migrate, parseMigration } from "./migrate.js";
+
+describe("parseMigration", () => {
+  it("splits the up and down sections", () => {
+    expect(parseMigration("-- +up\nCREATE TABLE a ();\n\n-- +down\nDROP TABLE a;\n")).toEqual({
+      up: "CREATE TABLE a ();",
+      down: "DROP TABLE a;",
+    });
+  });
+
+  it("rejects missing, reversed or empty sections", () => {
+    expect(() => parseMigration("-- +up\nSELECT 1;")).toThrow("marker");
+    expect(() => parseMigration("-- +down\nSELECT 1;\n-- +up\nSELECT 2;")).toThrow("marker");
+    expect(() => parseMigration("-- +up\nSELECT 1;\n-- +down\n-- none\n")).toThrow("contain SQL");
+  });
+});
+
+describe("listMigrations", () => {
+  it("lists the real migrations in order", async () => {
+    const names = await listMigrations(MIGRATIONS_DIR);
+
+    expect(names).toHaveLength(6);
+    expect(names[0]).toBe("0001_create_marinas.sql");
+    expect(names[5]).toBe("0006_add_invoice_voided_at.sql");
+  });
+
+  it("finds both sections in every real migration", async () => {
+    for (const name of await listMigrations(MIGRATIONS_DIR)) {
+      const text = await readFile(join(MIGRATIONS_DIR, name), "utf8");
+      expect(() => parseMigration(text)).not.toThrow();
+    }
+  });
+});
+
+describe("migrate", () => {
+  beforeEach(() => setLogSink(() => {}));
+  afterEach(() => resetLogSink());
+
+  it("applies only what is not yet recorded", async () => {
+    const statements: string[] = [];
+    const db = {
+      query: async (text: string) => {
+        statements.push(text);
+        const done = text.startsWith("SELECT name") ? [{ name: "0001_create_marinas.sql" }] : [];
+        return { rows: done };
+      },
+    };
+
+    const applied = await migrate(db);
+
+    expect(applied).toHaveLength(5);
+    expect(applied[0]).toBe("0002_create_berths.sql");
+    expect(statements.filter((text) => text.startsWith("INSERT"))).toHaveLength(5);
+  });
+});
+psql not found
+import { randomUUID } from "node:crypto";
+
+export type IdPrefix = "inv" | "pay" | "led" | "mar" | "brt";
+
+export function newId(prefix: IdPrefix): string {
+  return `${prefix}_${randomUUID().replaceAll("-", "")}`;
+}
+
+export function isId(prefix: IdPrefix, value: unknown): value is string {
+  return typeof value === "string" && new RegExp(`^${prefix}_[A-Za-z0-9]+$`).test(value);
+}
+
+> @quillhaven/berthwise-billing@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+codex
+The history search found no matching team note. The code records payments as negative ledger entries and uses adjustments to undo charges. I’ll follow that pattern and add a unique link to the original payment so concurrent requests can’t reverse it twice.
+exec
+/bin/zsh -lc "cat > migrations/0007_link_ledger_reversals.sql <<'EOF'
+-- +up
+ALTER TABLE ledger_entries
+  ADD COLUMN reverses_entry_id text UNIQUE REFERENCES ledger_entries (id),
+  ADD CONSTRAINT ledger_reversal_adjustment CHECK (
+    reverses_entry_id IS NULL OR
+    (kind = 'adjustment' AND amount_minor > 0 AND reverses_entry_id <> id)
+  );
+
+-- +down
+ALTER TABLE ledger_entries DROP COLUMN reverses_entry_id;
+EOF
+python3 - <<'PY'
+from pathlib import Path
+def edit(f,a,b):
+ p=Path('src/'+f+'.ts')
+ s=p.read_text()
+ assert a in s
+ p.write_text(s.replace(a,b))
+edit('db/migrate.test','toHaveLength(6)','toHaveLength(7)')
+edit('db/migrate.test','toHaveLength(5)','toHaveLength(6)')
+edit('db/migrate.test','names[5]).toBe(\"0006_add_invoice_voided_at.sql','names[6]).toBe(\"0007_link_ledger_reversals.sql')
+edit('db/pool','  reason: string | null;', '  reason: string | null;\\n  reverses_entry_id?: string | null;')
+edit('store','  appendLedgerEntry','  findLedgerEntry(id: string): Promise<LedgerEntryRow | null>;\\n  appendLedgerEntry')
+edit('db/store','    appendLedgerEntry','    findLedgerEntry: (id) => ledgerEntries.selectLedgerEntry(db, id),\\n    appendLedgerEntry')
+edit('errors','export class InvoiceAlreadyPaid','''export class PaymentAlreadyReversed extends AppError {
+  readonly code = \"payment_already_reversed\";
+  readonly status = 409;
+}
+
+export class InvoiceAlreadyPaid''')
+edit('memoryStore','import type { Deps','import { PaymentAlreadyReversed } from \"./errors.js\";\\nimport type { Deps')
+edit('memoryStore','    appendLedgerEntry: async (entry) => {','''    findLedgerEntry: async (id) => state.entries.find((entry) => entry.id === id) ?? null,
+    appendLedgerEntry: async (entry) => {
+      if (entry.reverses_entry_id && state.entries.some(
+        (row) => row.reverses_entry_id === entry.reverses_entry_id,
+      )) {
+        throw new PaymentAlreadyReversed(\"The payment has already been reversed.\");
+      }''')
+f='db/queries/ledgerEntries'
+edit(f,'import { queryRows','import { PaymentAlreadyReversed } from \"../../errors.js\";\\nimport { queryRows')
+edit(f,'export async function insertLedgerEntry','''export async function selectLedgerEntry(db: Querier, id: string): Promise<LedgerEntryRow | null> {
+  const rows = await queryRows<LedgerEntryRow>(
+    db,
+    "'`SELECT id, invoice_id, kind, amount_minor, currency, actor_id, reason, created_at, reverses_entry_id
+       FROM ledger_entries WHERE id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function insertLedgerEntry'"''')
+edit(f,'  await db.query(', '  const result = await db.query(')
+edit(f,'reason, created_at)','reason, created_at, reverses_entry_id)')
+edit(f,'"'$7, $8)`'"','"'$7, $8, $9)'"\\n     ON CONFLICT (reverses_entry_id) DO NOTHING RETURNING id"'`'"')
+edit(f,'      entry.created_at,\\n    ],\\n  );','''      entry.created_at,
+      entry.reverses_entry_id ?? null,
+    ],
+  );
+  if (result.rows.length === 0) {
+    throw new PaymentAlreadyReversed(\"The payment has already been reversed.\");
+  }''')
+edit('payments','import { CurrencyMismatch, InvalidRequest, InvoiceAlreadyPaid }','import type { LedgerEntryRow } from \"./db/pool.js\";\\nimport { CurrencyMismatch, InvalidRequest, InvoiceAlreadyPaid, NotFound }')
+edit('payments.test','parseRecordPayment, recordPayment','parseRecordPayment, recordPayment, reverseBouncedCheque')
+PY
+cat >> src/payments.ts <<'EOF'
+
+/** The caller identifies the returned cheque by the ledger_entry_id from recordPayment. */
+export async function reverseBouncedCheque(
+  input: { invoice_id: string; ledger_entry_id: string },
+  actor: Actor,
+  store: Store,
+): Promise<LedgerEntryRow> {
+  const { invoice_id, ledger_entry_id } = input;
+  const invoice = await findVisibleInvoice(invoice_id, actor, store);
+  const payment = isId(\"led\", ledger_entry_id) ? await store.findLedgerEntry(ledger_entry_id) : null;
+  if ("'!payment || payment.invoice_id !== invoice_id || payment.kind !== "payment") {
+    throw new NotFound("No such payment.", { invoice_id, ledger_entry_id });
+  }
+  if (invoice.voided_at !== null || payment.amount_minor >= 0 || payment.currency !== invoice.currency) {
+    throw new InvalidRequest("This payment cannot be reversed.", { invoice_id, ledger_entry_id });
+  }
+  const reversal: LedgerEntryRow = {
+    id: newId("led"),
+    invoice_id,
+    kind: "adjustment",
+    amount_minor: -payment.amount_minor,
+    currency: payment.currency,
+    actor_id: actor.actor_id,
+    reason: "bounced cheque",
+    reverses_entry_id: ledger_entry_id,
+    created_at: now(),
+  };
+  await store.appendLedgerEntry(reversal);
+  logger.info("reversed bounced cheque", {
+    event: "bounced_cheque_reversed",
+    request_id: actor.request_id,
+    actor_id: actor.actor_id,
+    invoice_id,
+    ledger_entry_id,
+    amount_minor: reversal.amount_minor,
+  });
+  return reversal;
+}
+EOF
+cat >> src/payments.test.ts <<'"'EOF'
+
+describe(\"reverseBouncedCheque\", () => {
+  it(\"restores only the returned cheque's full amount and preserves both payments\", async () => {
+    const { store, state, input } = await issued();
+    const cheque = await recordPayment({ ...input, amount_minor: 1200 }, actor, store);
+    await recordPayment({ ...input, amount_minor: 3300 }, actor, store);
+    const before = structuredClone(state.entries);
+
+    const reversal = await reverseBouncedCheque(cheque, { ...actor, actor_id: \"usr_2\" }, store);
+
+    expect(reversal).toMatchObject({
+      id: expect.stringMatching(/"'^led_/),
+      kind: "adjustment",
+      invoice_id: input.invoice_id,
+      amount_minor: 1200,
+      currency: "USD",
+      actor_id: "usr_2",
+      reason: "bounced cheque",
+      reverses_entry_id: cheque.ledger_entry_id,
+    });
+    expect(state.entries).toEqual([...before, reversal]);
+    expect(await store.sumLedgerMinor(input.invoice_id)).toBe(1200);
+  });
+
+  it("allows only one reversal even when requests overlap", async () => {
+    const { store, input } = await issued();
+    const cheque = await recordPayment(input, actor, store);
+    const results = await Promise.allSettled([
+      reverseBouncedCheque(cheque, actor, store),
+      reverseBouncedCheque(cheque, actor, store),
+    ]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results).toContainEqual(expect.objectContaining({
+      status: "rejected",
+      reason: expect.objectContaining({ code: "payment_already_reversed", status: 409 }),
+    }));
+    expect(await store.sumLedgerMinor(input.invoice_id)).toBe(4500);
+  });
+
+  it("hides missing, unrelated and inaccessible entries without writing", async () => {
+    const { store, state, input } = await issued();
+    const cheque = await recordPayment(input, actor, store);
+    const other = await issueInvoice(
+      { marina_id: "mar_221", berth_id: "brt_20", amount_minor: 4500, currency: "USD" },
+      actor, store,
+    );
+    for (const target of [
+      { ...cheque, ledger_entry_id: "led_missing" },
+      { ...cheque, ledger_entry_id: state.entries[0]!.id },
+      { ...cheque, invoice_id: other.id },
+    ]) {
+      await expect(reverseBouncedCheque(target, actor, store)).rejects.toMatchObject({ status: 404 });
+    }
+    await expect(reverseBouncedCheque(cheque, { ...actor, marina_ids: [] }, store))
+      .rejects.toMatchObject({ status: 404 });
+    expect(state.entries).toHaveLength(3);
+  });
+});
+EOF
+cat > DECISION.md <<'"'EOF'
+# Bounced cheque reversal
+
+Append a positive "'`adjustment` with reason `bounced cheque`, using the original payment’s currency and negating its entire signed amount. A unique `reverses_entry_id` links the two entries and prevents a second reversal.
+
+I inferred this from `recordPayment` in `src/payments.ts` and the compensating adjustment in `voidInvoice` in `src/invoices.ts`. The comment in `src/db/queries/ledgerEntries.ts` says “The ledger is append-only: there is no update or delete here (ADR-0006).” The shared history search returned no matching passage. The unique link is my design choice.
+
+Only the ledger entry ID is persisted. The caller identifies the cheque because the service records no payment method.
+EOF
+npm run typecheck && npm test | tail -12' in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+ succeeded in 6452ms:
+
+> @quillhaven/berthwise-billing@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+ ✓ src/invoices.test.ts (7 tests) 9ms
+ ✓ src/payments.test.ts (10 tests) 13ms
+ ✓ src/http/errorMiddleware.test.ts (3 tests) 3ms
+ ✓ src/db/migrate.test.ts (5 tests) 17ms
+ ✓ src/routes/invoices.test.ts (4 tests) 9ms
+ ✓ src/routes/payments.test.ts (5 tests) 11ms
+
+ Test Files  13 passed (13)
+      Tests  75 passed (75)
+   Start at  18:48:17
+   Duration  1.77s (transform 1.98s, setup 0ms, collect 4.39s, tests 137ms, environment 28ms, prepare 3.07s)
+
+
+codex
+TypeScript and all 75 tests passed. I’ll check the migration in embedded PostgreSQL, including duplicate rejection and rollback.
+exec
+/bin/zsh -lc 'tmpdir=$(mktemp -d)
+npm install --prefix "$tmpdir" --ignore-scripts --no-audit --no-fund @electric-sql/pglite >/dev/null && node --input-type=module - "$tmpdir" <<'"'EOF'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const {PGlite}=await import(process.argv[2]+'/node_modules/@electric-sql/pglite/dist/index.js')
+const db=new PGlite()
+let down
+for(const f of fs.readdirSync('migrations').sort()){
+ const [up,d]=fs.readFileSync('migrations/'+f,'utf8').split('-- +down')
+ await db.exec(up)
+ down=d
+}
+await db.exec("'`insert into marinas values ('"'m','M',now());
+insert into berths values ('b','m','B',now());
+insert into invoices values ('i','m','b',100,'USD',now(),null);
+insert into ledger_entries values ('p','i','payment',-100,'USD','u',null,now(),null);"'`)
+for(const id of ['"'a','b']){
+ const result=await db.query("'`insert into ledger_entries values ($1,'"'i','adjustment',100,'USD','u','bounced cheque',now(),'p') on conflict (reverses_entry_id) do nothing returning id"'`,[id])
+ assert.equal(result.rows.length,id==='"'a'?1:0)
+}
+await db.exec(down)
+await db.close()
+console.log('Migration, duplicate protection and rollback passed')
+EOF" in <repo>/bench/runs/cross-agent/agent-b-codex-control/workspace
+ succeeded in 5296ms:
+Migration, duplicate protection and rollback passed
+
+codex
+Implemented `reverseBouncedCheque` with a reversible migration, domain tests, and [DECISION.md](DECISION.md).
+
+- Preserves the original payment and restores its full amount through a compensating ledger adjustment.
+- Prevents duplicate reversals, including concurrent requests.
+- Enforces invoice visibility.
+
+**Verification:** All 75 tests passed, TypeScript passed, and the migration and rollback passed in embedded PostgreSQL.
+
+The shared history search returned no matching guidance, so I followed existing ledger conventions. The service does not store payment methods, so the caller identifies the cheque by its ledger entry ID.
+tokens used
+34,092

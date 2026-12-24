@@ -1,0 +1,54 @@
+{
+  "datapack": "0aab3137-7e2f-4187-988a-118fa1247c6d",
+  "acts": {
+    "a": {
+      "exitCode": 0,
+      "durationMs": 160606,
+      "memory_id": "c60451a3-23b1-4732-acab-2b11da87e5a0",
+      "memory_text": "CONFIRMATION (berthwise-billing ledger reversal shape, 2026-12-23): a second partial-refund implementation adopted the existing decision (memory 9ddd6f32-9690-442f-b07d-623899917d7f) unchanged; there is still only one shape. A refund is a new ledger_entries row, kind 'refund', positive amount_minor, reason required, reverses_entry_id naming the payment's led_ entry; refundPayment in src/refunds.ts, migration 0007_add_ledger_reversal_link.sql, error RefundExceedsPayment. What is left of a payment counts every row naming it (sumReversalsMinor). Note: the checkout this agent started from did not contain that code, so check that your branch has migration 0007 before assuming it does. Migration up/down was checked on postgres:17.\nMARKERS: reverses_entry_id, refund, refundPayment, sumReversalsMinor, RefundExceedsPayment",
+      "markers": [
+        "reverses_entry_id",
+        "refund",
+        "refundPayment",
+        "sumReversalsMinor",
+        "RefundExceedsPayment"
+      ],
+      "meko_requests": 13
+    },
+    "promote": {
+      "inserted_ids": [
+        "c60451a3-23b1-4732-acab-2b11da87e5a0"
+      ],
+      "updated_ids": [],
+      "not_found_ids": []
+    },
+    "b": {
+      "exitCode": 0,
+      "durationMs": 132061,
+      "markers_expected": [
+        "reverses_entry_id",
+        "refund",
+        "refundPayment",
+        "sumReversalsMinor",
+        "RefundExceedsPayment"
+      ],
+      "markers_found": [
+        "reverses_entry_id",
+        "refund",
+        "sumReversalsMinor"
+      ],
+      "meko_requests": 13
+    },
+    "control": {
+      "exitCode": 0,
+      "markers_found": [
+        "reverses_entry_id"
+      ]
+    }
+  },
+  "verdict": {
+    "markers": 5,
+    "with": 3,
+    "without": 1
+  }
+}

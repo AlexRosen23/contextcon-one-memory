@@ -1,0 +1,16 @@
+You can now write off the remaining balance on an invoice, with a required reason, and it's never recorded as a payment. All 83 tests and the typecheck pass. I also ran the migrations and the write-off queries on a temporary Postgres 17, including two simultaneous write-offs, where only one succeeded.
+
+**What changed**
+- **Ledger:** a write-off adds a new `write_off` entry for the whole outstanding balance, after any part payments. The billed amount and earlier entries stay as they were (migration `0007_add_ledger_write_off_kind.sql`).
+- **Code:** the logic is in `src/writeOffs.ts`, exposed as `POST /invoices/:invoice_id/write-offs` with an idempotency key.
+- **Refusals:** paid, void and already written-off invoices can't be written off. A written-off invoice can't be paid or voided, and returns `invoice_written_off` rather than "already paid".
+- **Reading an invoice:** it now includes `written_off_minor`, so a zero balance isn't mistaken for a paid one.
+- **Logging:** the reason is stored in the ledger but left out of logs, since free text may name a person.
+
+**Before you merge**
+- **Migration clash:** shared team memory says the partial-refund work also uses migration `0007`, and that code isn't in this checkout. Whichever merges second needs renumbering, and its list of allowed entry kinds must include both `refund` and `write_off`. The write-off entry will also need `reverses_entry_id: null`. I recorded this in the `berthwise-context` datapack.
+- **Remaining race:** a payment or void made at the same instant as a write-off could still leave a negative balance. Closing it means locking the payment path too, which goes against the append-only ledger decision (ADR-0006), so I left that for you to decide.
+- **Late recovery:** if the customer pays after a write-off, the payment is refused. If finance needs to record recovered debts, that's a separate feature.
+- **Permissions:** anyone with access to the marina can write off a balance. You may want to limit this to finance.
+
+`npm run build` fails because `tsconfig.build.json` isn't in this directory. I didn't change that.
