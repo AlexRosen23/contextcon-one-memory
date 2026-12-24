@@ -11,6 +11,9 @@ step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 step "standards-checker self-tests"
 nice -n 10 node --test tools/standards-checker/test/ || fail=1
 
+step "redaction self-tests"
+nice -n 10 node --test tools/agents/test/redact.test.mjs || fail=1
+
 step "the reference service must have zero violations"
 nice -n 10 node tools/standards-checker/check.mjs sample-project --base . || fail=1
 
@@ -21,12 +24,8 @@ else
   echo "   skipped: run 'cd sample-project && npm install' first"
 fi
 
-step "no home directory paths in committed files"
-if git grep -nI -- '/Users/' -- . ':(exclude)*.lock' ':(exclude)package-lock.json' | grep -v '^$'; then
-  echo "   FOUND home paths above"; fail=1
-else
-  echo "   none"
-fi
+step "no machine or personal paths in committed files"
+nice -n 10 node tools/privacy-scan.mjs || fail=1
 
 step "gitleaks"
 if command -v gitleaks >/dev/null 2>&1; then

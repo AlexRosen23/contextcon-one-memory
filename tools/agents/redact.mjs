@@ -71,7 +71,23 @@ export function redact(text, repoRoot = DEFAULT_ROOT) {
   return out;
 }
 
-/** True when a string still contains something that must not be committed. */
+/**
+ * True when a string contains a LITERAL home path — `/Users/<name>/…` or `/home/<name>/…`.
+ *
+ * This, not hasLeak, is the test for source files. `$HOME/.local/bin` and `~/.meko` in a shell
+ * script are correct, portable code and must not be flagged; only a path with a real user name
+ * baked into it is a privacy problem wherever it appears.
+ */
+export function hasLiteralHomePath(text) {
+  return /(?:\/Users|\/home)\/[^/\s'"`]+\//.test(text);
+}
+
+/**
+ * True when a string contains anything that must not reach a committed LOG. Stricter than
+ * hasLiteralHomePath: in captured agent output a `$HOME/…` or `~/…` string still names a
+ * directory on the operator's machine, and that is how this repository leaked the path of an
+ * unrelated private tool.
+ */
 export function hasLeak(text) {
   return (
     /(?:\/Users|\/home)\/[^/\s'"`]+/.test(text) ||
