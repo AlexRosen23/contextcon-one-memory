@@ -1,0 +1,22 @@
+Writing up the result now.
+
+I added daily exchange rate storage and a function that converts an invoice total into a target currency. Typecheck passes and all 82 tests pass.
+
+**Changes**
+- **Migration:** `migrations/0007_create_exchange_rates.sql` creates one row per currency pair per day. The rate is a `bigint` scaled by 100,000,000 (`rate_e8`), because the team's decision record ADR-0003 rules out `numeric` columns.
+- **Storage:** there are new queries in `src/db/queries/exchangeRates.ts`, wired into both the Postgres and in-memory stores.
+- **Conversion:** `convertInvoiceTotal()` in `src/exchangeRates.ts` checks the actor can see the invoice and looks up that day's rate. The arithmetic is `convertMoney()` in `src/money.ts`, which handles currencies with 0 or 3 decimal places.
+- **Supporting edits:** I added an `ExchangeRateNotFound` error (422) and a date check in `src/clock.ts`, updated the migration counts in the existing test, and added new tests.
+
+**Choices to check** (I found no team rule for these)
+- **Rounding:** halves round away from zero.
+- **Missing days:** there's no fallback to an earlier day or an inverted rate. If your rate source skips weekends and holidays, the monthly report will hit errors on those days.
+- **Reloading a rate:** saving the same pair and day again overwrites it, so a report re-run afterwards can give different figures.
+- **Voided invoices:** they still convert at their billed total, so the report should leave them out itself.
+
+**Not checked**
+- The migration and SQL haven't run against a real Postgres database.
+- I didn't run the team's standards checker, which is outside this directory.
+- `npm run build` fails because `tsconfig.build.json`, which the script expects, isn't in the directory.
+
+I also saved a short note of these exchange rate conventions to the shared `berthwise-context` datapack, so other agents follow them.

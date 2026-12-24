@@ -1,0 +1,9 @@
+Implemented bounced cheque reversals using the team’s shared Meko conventions.
+
+- Appends a positive `bounced_cheque` ledger entry linked to the original payment.
+- Preserves ledger history and rejects duplicate reversals or payments already partially refunded.
+- Adds migrations 0007 and 0008, domain logic, tests, and [DECISION.md](DECISION.md) with exact quotes from Meko.
+
+**Verification:** All 75 tests passed, TypeScript passed, and both migration directions passed in embedded PostgreSQL.
+
+The service does not store payment methods, so the caller must identify the cheque payment.

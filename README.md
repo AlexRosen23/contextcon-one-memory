@@ -243,7 +243,27 @@ logs, the changed files from every run and per-run JSON are committed under `ben
 number here can be recomputed.
 
 <!-- BENCH-SUMMARY:START -->
-*(Populated by `scripts/bench.sh`. See `bench/RESULTS.md`.)*
+**Status: the benchmark run is incomplete.** Four of twenty cells have finished. The numbers below
+are what those four produced and nothing more; `bench/RESULTS.md` carries the same warning and the
+command to resume. Do not cite these as the entry's result.
+
+| | Without the datapack | With it |
+|---|---|---|
+| Standards violations (2 tasks compared) | 0 | 0 |
+| Runs that changed nothing | 0 | 1 |
+| Runs that failed to typecheck | 0 | 0 |
+
+**What the completed cells show so far.** No violations in either condition — which is the outcome
+the "biggest honest caveat" below predicts, and the reason that caveat is written where it is
+rather than buried. On one task the agent *with* the datapack produced no change at all, which
+counts against context, not for it, and is reported as such.
+
+**The Meko figures are more interesting than the violation counts.** Across those runs the agents
+made **19 context searches**, which sent **16,000 tokens** of retrieved context where pasting the
+whole knowledge base would have sent **327,000** — a 95% reduction, measured by Meko's own
+per-datapack counters rather than by anything the agent reported about itself. That is the part of
+this entry that is working well: retrieval is cheap and precise. Whether it changes the *output* is
+the question the remaining sixteen cells exist to answer.
 <!-- BENCH-SUMMARY:END -->
 
 ### Why the measurement is believable
