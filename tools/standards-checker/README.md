@@ -15,7 +15,7 @@ node tools/standards-checker/check.mjs <path...> [--json] [--rules a,b] [--base 
 
 | Option | Meaning |
 |--------|---------|
-| `<path...>` | Files or directories. Directories are walked; `node_modules`, `.git`, `dist` and `coverage` are skipped. Only `.ts`, `.tsx`, `.mts`, `.cts` and `.sql` files are read. |
+| `<path...>` | Files or directories. Directories are walked; `node_modules`, `.git`, `dist` and `coverage` are skipped. Reads `.ts`, `.tsx`, `.mts`, `.cts`, `.sql`, `.prisma` and `package.json`. |
 | `--json` | Print one JSON object on stdout and nothing else. |
 | `--rules a,b` | Run only these rule ids. |
 | `--base <dir>` | Directory that reported paths are relative to (default: the current directory). |
@@ -35,6 +35,17 @@ Exit code: `0` no findings, `1` findings (the JSON is still complete), `2` usage
 | `no-any` | STD-007 | TypeScript under `src/`; the `@ts-ignore` / `@ts-expect-error` clause skips tests |
 | `handler-shape` | STD-008 | TypeScript under `src/` |
 | `timestamps` | STD-009 | TypeScript under `src/` (clock reads allowed in `src/clock.ts`), SQL in `migrations/` and `src/` |
+| `no-orm` | ADR-0004 | `package.json`, `*.prisma`, TypeScript under `src/` |
+
+`no-orm` is the odd one out: it checks a *decision*, not a style. It is here because every other
+rule can be satisfied by imitating the surrounding code, while a compliant `src/` tree contains no
+evidence that an ORM was **rejected** — a decision not to adopt something leaves no trace in what
+was written. It reports a banned package in `dependencies` / `devDependencies` / `peerDependencies`,
+an `import` or `require` of one under `src/`, or a `*.prisma` schema.
+
+It is also the only rule that reads raw source rather than the comment- and string-stripped code,
+because a module specifier *is* a string literal and blanking string contents destroys exactly what
+it looks for. Comment ranges are excluded explicitly, so an ORM named in a comment is ignored.
 
 The exact conditions are the "How this is checked" section of each standard. "Under `src/`" is
 judged from the file's project root (the nearest ancestor with a `package.json` or a `src/`
