@@ -48,9 +48,16 @@ function main(argv) {
     for (const f of findings) {
       process.stdout.write(`${f.file}:${f.line}  [${f.standard} ${f.rule}]  ${f.message}\n`);
     }
+    // Say how many files were SCANNED, not how many had findings. The old wording -- "0 findings
+    // across 0 files" on a clean tree -- reads as "scanned nothing and passed", which is exactly
+    // what a gate must never be mistaken for.
+    const ruleCount = options.rules ? options.rules.length : Object.keys(RULES).length;
     process.stdout.write(
-      `${plural(summary.findings, 'finding')} across ${plural(summary.files_with_findings, 'file')} ` +
-        `(${plural(Object.keys(summary.by_rule).length, 'rule')})\n`,
+      summary.findings === 0
+        ? `0 findings across ${plural(summary.files_scanned, 'file')} scanned ` +
+            `(${plural(ruleCount, 'rule')})\n`
+        : `${plural(summary.findings, 'finding')} in ${summary.files_with_findings} of ` +
+            `${plural(summary.files_scanned, 'file')} (${plural(ruleCount, 'rule')})\n`,
     );
   }
   return findings.length > 0 ? 1 : 0;
