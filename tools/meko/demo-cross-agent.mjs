@@ -32,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { callTool, datapackId, metrics, newConversation, requireReady } from './meko.mjs';
 import { DATAPACK } from './seed.mjs';
 import { mekoPreamble, runAgent } from '../agents/run.mjs';
+import { redact } from '../agents/redact.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -58,7 +59,8 @@ function freshWorkspace(name) {
 function save(name, file, text) {
   const dir = path.join(OUT, name);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, file), text);
+  // Always redacted: these files are committed. See tools/agents/redact.mjs.
+  writeFileSync(path.join(dir, file), redact(text, REPO));
 }
 
 const AGENT_A_TASK = `

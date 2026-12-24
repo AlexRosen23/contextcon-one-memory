@@ -45,6 +45,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { datapackId, metrics, newConversation, requireReady } from '../meko/meko.mjs';
 import { DATAPACK } from '../meko/seed.mjs';
 import { mekoPreamble, runAgent } from '../agents/run.mjs';
+import { redact } from '../agents/redact.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -252,8 +253,10 @@ async function doRun({ task, condition, agent, model, runDir, timeoutMs, dp, env
       : null,
   };
 
-  writeFileSync(path.join(cellDir, 'stdout.txt'), r.stdout);
-  writeFileSync(path.join(cellDir, 'stderr.txt'), r.stderr);
+  // Redacted before it touches disk: agent output routinely contains the operator's home
+  // directory, and sometimes the path of unrelated tooling it went looking for. See redact.mjs.
+  writeFileSync(path.join(cellDir, 'stdout.txt'), redact(r.stdout, REPO));
+  writeFileSync(path.join(cellDir, 'stderr.txt'), redact(r.stderr, REPO));
   writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
   // The workspace is large and mostly a copy of the service; keep only what the agent changed.
   const keep = path.join(cellDir, 'changed');
