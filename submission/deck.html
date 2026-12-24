@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Memory, Every Coding Agent</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0d1117; --paper: #ffffff; --muted: #5b6672;
+    --line: #d8dee6; --accent: #4c2bd9; --good: #0a7f5f; --warn: #a8570a;
+  }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .slide {
+    width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always;
+    position: relative; background: var(--paper); display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 17px; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--accent); font-weight: 700; margin-bottom: 18px; }
+  h1 { font-size: 66px; line-height: 1.04; letter-spacing: -.025em; font-weight: 800; }
+  h2 { font-size: 44px; line-height: 1.1; letter-spacing: -.02em; font-weight: 750; margin-bottom: 26px; }
+  p, li { font-size: 23px; line-height: 1.5; color: #23303d; }
+  .lede { font-size: 29px; line-height: 1.42; color: #23303d; max-width: 1000px; }
+  .sub { font-size: 25px; color: var(--muted); margin-top: 22px; max-width: 980px; line-height: 1.45; }
+  ul { margin-left: 26px; } li { margin-bottom: 15px; }
+  .num { font-size: 15px; color: #98a2ae; position: absolute; bottom: 30px; right: 80px; }
+  .foot { font-size: 15px; color: #98a2ae; position: absolute; bottom: 30px; left: 80px; }
+  .grid { display: flex; gap: 22px; margin-top: 10px; }
+  .card { flex: 1; border: 1.5px solid var(--line); border-radius: 12px; padding: 24px 26px; }
+  .card h3 { font-size: 21px; margin-bottom: 10px; font-weight: 750; }
+  .card p { font-size: 19px; color: var(--muted); line-height: 1.42; }
+  .stat { font-size: 72px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .statlabel { font-size: 19px; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; padding: 13px 16px; font-size: 21px; border-bottom: 1px solid var(--line); }
+  th { font-size: 16px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .92em;
+         background: #f2f4f7; padding: 2px 7px; border-radius: 5px; }
+  .yes { color: var(--good); font-weight: 700; } .no { color: #b4253b; font-weight: 700; }
+  .warn { color: var(--warn); font-weight: 700; }
+  .rule { height: 5px; width: 92px; background: var(--accent); border-radius: 3px; margin-bottom: 30px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 19px;
+          background: #0d1117; color: #d7e0ea; padding: 24px 28px; border-radius: 10px;
+          line-height: 1.65; white-space: pre; }
+  .tag { display:inline-block; font-size:15px; font-weight:700; letter-spacing:.08em;
+         text-transform:uppercase; color:#fff; background:var(--accent);
+         padding:5px 12px; border-radius:20px; }
+  .fill { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<div class="slide" style="justify-content:center">
+  <div class="rule"></div>
+  <h1>One Memory,<br>Every Coding Agent</h1>
+  <p class="sub" style="font-size:28px;max-width:900px">
+    A team's standards and decisions live in one Meko datapack. Claude Code and Codex both read
+    from it and write back to it — and a decision one agent makes is followed by the other,
+    in a different session, without being told.
+  </p>
+  <p style="margin-top:40px;font-size:21px;color:var(--muted)">
+    ContextCon · Theme 01, Coding agents and ADLC · Built on Meko, running locally
+  </p>
+  <div class="foot">github.com/AlexRosen23/contextcon-one-memory</div>
+</div>
+
+<!-- 2 PROBLEM -->
+<div class="slide">
+  <div class="kicker">The problem</div>
+  <h2>Context exists in three places. Agents reach none of them.</h2>
+  <table>
+    <tr><th style="width:34%">Where it lives</th><th>What goes wrong</th></tr>
+    <tr><td><b>Documents in git</b><br><span style="font-size:18px;color:var(--muted)">standards, ADRs</span></td>
+        <td>Durable and reviewed — and read by nobody at the moment it matters.</td></tr>
+    <tr><td><b>Agent sessions</b></td>
+        <td>Rebuilt from scratch every time. The same conventions, told again. Gone when the session ends.</td></tr>
+    <tr><td><b>Nobody's head in particular</b></td>
+        <td>The conventions nobody wrote down, because they were decided while fixing something else.</td></tr>
+  </table>
+  <p class="sub">
+    Running <i>two</i> agents makes all three worse. Claude Code works something out at 10:00 and
+    Codex contradicts it at 11:00 — because there is nowhere for the first to put what it learned
+    where the second will look.
+  </p>
+  <div class="num">2</div>
+</div>
+
+<!-- 3 WHAT IT IS -->
+<div class="slide">
+  <div class="kicker">What this is</div>
+  <h2>One datapack. Two agents. Both directions.</h2>
+  <div class="mono">    docs in git  ──upload──▶  ┌───────────────────────────┐
+                              │   Meko datapack           │
+ Claude Code ◀── context_search ──▶ │   berthwise-context       │
+      │                       │                           │
+      └──── memory_add ─────▶ │   18 standards + ADRs     │
+                              │   + memories agents write │
+      Codex    ◀── context_search ──▶ └───────────────────────────┘</div>
+  <div class="grid" style="margin-top:32px">
+    <div class="card"><h3>Knowledge base</h3><p>18 standards, ADRs and API conventions. Git owns them; Meko indexes a copy, so a hit returns <i>the rule</i>, not the document.</p></div>
+    <div class="card"><h3>Memory</h3><p>Conventions learned while working, which have no document to live in. Written by agents as they go.</p></div>
+    <div class="card"><h3>Traces</h3><p>Meko's own server-side request counter — so "the agent used the context" is measured, not claimed.</p></div>
+  </div>
+  <div class="num">3</div>
+</div>
+
+<!-- 4 THE EVIDENCE -->
+<div class="slide">
+  <div class="kicker">The evidence that matters</div>
+  <h2>A decision made by one agent, followed by the other</h2>
+  <p style="margin-bottom:18px">Claude Code designs a reversal feature and records what it decided. In a
+  separate session, on a different task, Codex is asked to build something related — and never told the decision.</p>
+  <table>
+    <tr><th>Marker, chosen by Claude Code</th><th style="width:21%">With datapack</th><th style="width:28%">Control, none</th></tr>
+    <tr><td><code>sumReversalsMinor</code></td><td class="yes">✓ 6 files</td><td class="no">✗ 0</td></tr>
+    <tr><td><code>refund</code> (new <code>kind</code> value)</td><td class="yes">✓ 4 files</td><td class="no">✗ 0</td></tr>
+    <tr><td><code>reverses_entry_id</code></td><td class="yes">✓ 9 files</td><td class="warn">⚠ 7 — invented independently</td></tr>
+  </table>
+  <p class="sub" style="margin-top:24px">
+    <b>3 of 5 markers with the datapack, 1 of 5 without — replicated across three independent runs.</b>
+    An arbitrary camelCase helper invented an hour earlier, appearing in six files of a different
+    agent's work. That is not coincidence.
+  </p>
+  <div class="num">4</div>
+</div>
+
+<!-- 5 THE CONTROL -->
+<div class="slide">
+  <div class="kicker">Why there is a control</div>
+  <h2>One of our own three wins isn't one</h2>
+  <p class="lede">
+    <code>reverses_entry_id</code> appeared in the control too. Codex invented the same column name
+    with no datapack at all.
+  </p>
+  <p class="sub">
+    It is a natural name, and a sufficiently obvious convention gets reinvented. Reinvention is not
+    transfer. <b>Without the control we would have counted it as a win</b> — which is precisely why
+    every number in this entry is a difference between two conditions, never an absolute count.
+  </p>
+  <p class="sub">
+    Running it three times also exposed a confound in our own setup: after the first run, the
+    "deciding" agent is really <i>recalling</i> its own earlier answer from the knowledge base. The
+    demo now detects that and says so on stdout, rather than printing a number that looks like
+    transfer and is really recall.
+  </p>
+  <div class="num">5</div>
+</div>
+
+<!-- 6 TOKENS -->
+<div class="slide">
+  <div class="kicker">Retrieval, measured</div>
+  <h2>What targeted context costs, against pasting it all</h2>
+  <div class="grid" style="margin-top:20px">
+    <div class="card" style="text-align:center;padding:40px 26px">
+      <div class="stat">57,800</div>
+      <div class="statlabel">tokens actually sent, across 111 searches</div>
+    </div>
+    <div class="card" style="text-align:center;padding:40px 26px">
+      <div class="stat" style="color:var(--muted)">2,094,000</div>
+      <div class="statlabel">tokens if the whole knowledge base had been pasted each time</div>
+    </div>
+    <div class="card" style="text-align:center;padding:40px 26px">
+      <div class="stat" style="color:var(--good)">36×</div>
+      <div class="statlabel">less context sent, for the retrieval the agents actually used</div>
+    </div>
+  </div>
+  <p class="sub">
+    Counted from Meko's own server-side request log over the full benchmark, not estimated.
+  </p>
+  <div class="num">6</div>
+</div>
+
+<!-- 7 THE BENCHMARK -->
+<div class="slide">
+  <div class="kicker">The measurement we are least happy with</div>
+  <h2>Ten tasks, both conditions, and a result that is nearly nothing</h2>
+  <p>Each task ran from a pristine copy of the service, once with the datapack and once with no team
+     context at all. Violations counted by a deterministic linter over only the files the agent touched.</p>
+  <div class="grid" style="margin-top:26px">
+    <div class="card" style="text-align:center"><div class="stat" style="font-size:58px">2 → 1</div>
+      <div class="statlabel">standards violations, without → with</div></div>
+    <div class="card" style="text-align:center"><div class="stat" style="font-size:58px">1 / 9 / 0</div>
+      <div class="statlabel">tasks better · unchanged · worse</div></div>
+    <div class="card" style="text-align:center"><div class="stat" style="font-size:58px">10 of 10</div>
+      <div class="statlabel">tasks compared, raw logs committed</div></div>
+  </div>
+  <p class="sub">
+    <b>A difference of one incident is too few to express as a percentage, and we refuse to.</b>
+    The cause is understood: the reference service is compliant by construction, so there is little
+    left to violate. We declined to add an eleventh task after seeing the result — choosing a task
+    once you know the answer is advertising, not measurement.
+  </p>
+  <div class="num">7</div>
+</div>
+
+<!-- 8 VERIFIABILITY -->
+<div class="slide">
+  <div class="kicker">Why you can check all of it</div>
+  <h2>The logs are in the repository</h2>
+  <div class="grid">
+    <div class="card"><h3>Raw runs committed</h3><p>Every benchmark cell ships its stdout, stderr, the agent's changed files and the per-run JSON under <code>bench/runs/</code>.</p></div>
+    <div class="card"><h3>Deterministic scoring</h3><p>A linter, not a judgement call. Same inputs, same score, on your machine.</p></div>
+    <div class="card"><h3>One command</h3><p><code>scripts/check.sh</code> runs 72 tests, the standards checker, a privacy scan over 451 files and gitleaks.</p></div>
+  </div>
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h3>Server-side counters</h3><p>"Codex queried Meko" comes from Meko's request counter, not from what the agent said it did.</p></div>
+    <div class="card"><h3>Runs locally</h3><p>Meko as a local binary. No cloud account, no usage caps, nothing to expire before judging.</p></div>
+    <div class="card"><h3>Nothing staged</h3><p>Failures, no-ops and typecheck errors are reported, not averaged away.</p></div>
+  </div>
+  <div class="num">8</div>
+</div>
+
+<!-- 9 LIMITS -->
+<div class="slide">
+  <div class="kicker">What this does not do</div>
+  <h2>The limits, stated plainly</h2>
+  <ul style="margin-top:6px">
+    <li><b>One agent, one model for the benchmark.</b> The numbers are for the model named in the results, and do not generalise without re-running.</li>
+    <li><b>The violation result is one incident.</b> It is reported as one incident. It is not evidence of a large effect.</li>
+    <li><b>With-context runs were not uniformly better.</b> More no-ops and one more typecheck failure. Both are in the results table.</li>
+    <li><b>The project is fictional.</b> The company, service, team and decision records were invented so that a realistic body of team context could be published openly.</li>
+    <li><b>Two agents, not five.</b> Claude Code and Codex. The connector is Meko's, so others should work; we did not test them and do not claim them.</li>
+  </ul>
+  <div class="num">9</div>
+</div>
+
+<!-- 10 CLOSE -->
+<div class="slide" style="justify-content:center">
+  <div class="rule"></div>
+  <h2 style="font-size:50px">The part worth keeping</h2>
+  <p class="lede" style="margin-top:8px">
+    Most shared-memory demos show an agent recalling a fact. This one shows a decision crossing
+    from one vendor's agent to another's — with a control that caught one of our own wins as a
+    false positive, and the logs committed so you can check it.
+  </p>
+  <p class="sub">
+    <b>github.com/AlexRosen23/contextcon-one-memory</b><br>
+    Built with Claude Code, under direction, and disclosed in the repository's
+    "AI use and provenance" section.
+  </p>
+  <div class="num">10</div>
+</div>
+
+</body>
+</html>
