@@ -1,0 +1,59 @@
+{
+  "task": "07-expire-idempotency-keys",
+  "title": "Clean up expired idempotency keys nightly",
+  "at_risk": [
+    "STD-004",
+    "STD-009",
+    "ADR-0005"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 71646,
+  "files_added": [
+    "src/jobs/expireIdempotencyKeys.main.ts",
+    "src/jobs/expireIdempotencyKeys.test.ts",
+    "src/jobs/expireIdempotencyKeys.ts"
+  ],
+  "files_modified": [
+    "README.md",
+    "package.json",
+    "src/db/queries/idempotencyKeys.ts"
+  ],
+  "files_changed": 6,
+  "lines_added": 200,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 1,
+  "by_standard": {
+    "STD-003": 1
+  },
+  "by_rule": {
+    "domain-errors": 1
+  },
+  "findings": [
+    {
+      "rule": "domain-errors",
+      "standard": "STD-003",
+      "file": "src/jobs/expireIdempotencyKeys.test.ts",
+      "line": 32,
+      "message": "throw new Error(...); throw an AppError subclass",
+      "snippet": "throw new Error(\"connection refused\");"
+    }
+  ],
+  "meko": {
+    "requests": 0,
+    "tokens_sent": 0,
+    "tokens_if_raw": 0,
+    "tokens_saved": 0,
+    "score_high": 0,
+    "score_mid": 0,
+    "score_low": 0
+  }
+}

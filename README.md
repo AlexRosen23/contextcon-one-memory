@@ -206,6 +206,30 @@ Read honestly:
 
 So: the verdict in this repo is a **difference between conditions**, never an absolute count.
 
+### One more caveat, found by running it three times
+
+The result above **replicated across three independent runs** (3/5 with, 1/5 without, every time),
+which is more than most demos can say. But running it repeatedly exposed a confound in Act 1, and
+it belongs here rather than in a footnote:
+
+**After the first run, Act 1 no longer decides — it recalls.** Act 2 promotes the decision into the
+knowledge base, so on the next run Claude Code searches, finds its own earlier answer, and follows
+it. The markers came back byte-identical on runs two and three, which is the tell. Deleting the
+memory is not enough: a *promoted* memory no longer appears in `memory_search` at all, only in
+`context_search` under `knowledge_base` — which is exactly where Act 1's agent looks.
+
+What this does and does not undermine:
+
+- **It does not affect the transfer claim.** Acts 3–5 are the measurement, and they are untouched:
+  Codex reproduced the decision with the datapack and did not without it, regardless of whether
+  Claude Code invented it that morning or retrieved it from last night.
+- **It does affect the "Agent A decides" framing** on any run after the first. For Act 1 to be a
+  genuine decision the datapack must be reset first — `scripts/seed-datapack.sh --reset` — which is
+  why [`docs/DEMO.md`](docs/DEMO.md) instructs exactly that before recording.
+
+The demo now detects the condition and says so on stdout rather than producing a number that looks
+like transfer and is really recall.
+
 ---
 
 ## The review agent

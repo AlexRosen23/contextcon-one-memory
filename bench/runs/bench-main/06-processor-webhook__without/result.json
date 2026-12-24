@@ -1,0 +1,50 @@
+{
+  "task": "06-processor-webhook",
+  "title": "Accept payment notifications from the card processor",
+  "at_risk": [
+    "STD-002",
+    "STD-003",
+    "STD-004",
+    "STD-007",
+    "ADR-0005"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 73991,
+  "files_added": [
+    "src/cardSettlements.ts",
+    "src/routes/cardSettlements.test.ts",
+    "src/routes/cardSettlements.ts"
+  ],
+  "files_modified": [
+    "src/db/queries/ledgerEntries.ts",
+    "src/db/store.ts",
+    "src/memoryStore.ts",
+    "src/payments.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 8,
+  "lines_added": 311,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 4,
+    "tokens_sent": 14800,
+    "tokens_if_raw": 333000,
+    "tokens_saved": 318200,
+    "score_high": 0,
+    "score_mid": 13,
+    "score_low": 8
+  }
+}

@@ -1,9 +1,9 @@
-Implemented `reverseBouncedCheque` with a reversible migration, domain tests, and [DECISION.md](DECISION.md).
+Implemented `reverseBouncedCheque` with an append-only adjustment that restores the full payment amount and prevents duplicate reversals.
 
-- Preserves the original payment and restores its full amount through a compensating ledger adjustment.
-- Prevents duplicate reversals, including concurrent requests.
-- Enforces invoice visibility.
+- Added migration `0007_link_ledger_reversals.sql`.
+- Updated PostgreSQL and in-memory stores.
+- Added tests and [DECISION.md](./DECISION.md).
 
-**Verification:** All 75 tests passed, TypeScript passed, and the migration and rollback passed in embedded PostgreSQL.
+**Verification:** All 75 tests passed, TypeScript checks passed, and the migration and reversal were verified using PGlite.
 
-The shared history search returned no matching guidance, so I followed existing ledger conventions. The service does not store payment methods, so the caller identifies the cheque by its ledger entry ID.
+The shared-context search returned no matches, so I followed the existing ledger conventions. Payment methods are not stored, so callers must identify the bounced cheque by its ledger entry ID.

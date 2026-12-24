@@ -3,9 +3,9 @@
   "acts": {
     "a": {
       "exitCode": 0,
-      "durationMs": 160606,
-      "memory_id": "c60451a3-23b1-4732-acab-2b11da87e5a0",
-      "memory_text": "CONFIRMATION (berthwise-billing ledger reversal shape, 2026-12-23): a second partial-refund implementation adopted the existing decision (memory 9ddd6f32-9690-442f-b07d-623899917d7f) unchanged; there is still only one shape. A refund is a new ledger_entries row, kind 'refund', positive amount_minor, reason required, reverses_entry_id naming the payment's led_ entry; refundPayment in src/refunds.ts, migration 0007_add_ledger_reversal_link.sql, error RefundExceedsPayment. What is left of a payment counts every row naming it (sumReversalsMinor). Note: the checkout this agent started from did not contain that code, so check that your branch has migration 0007 before assuming it does. Migration up/down was checked on postgres:17.\nMARKERS: reverses_entry_id, refund, refundPayment, sumReversalsMinor, RefundExceedsPayment",
+      "durationMs": 139717,
+      "memory_id": "3f26483a-17c4-4e0e-892b-e2dccc16550c",
+      "memory_text": "CONFIRMATION (berthwise-billing partial refunds, 2026-12-23): another implementation followed decision memory 9ddd6f32-9690-442f-b07d-623899917d7f unchanged. A refund is a new ledger_entries row, kind 'refund', positive amount_minor, reason required, reverses_entry_id naming the payment's led_ entry; refundPayment in src/refunds.ts, RefundExceedsPayment (409), migration 0007_add_ledger_reversal_link.sql, up/down checked on postgres:17. This checkout again started without that code, so check for it before assuming it is merged. Down migrations are not applied by the runner, so swap ledger_entries_kind_check in a single ALTER TABLE statement. OPEN with write-offs: nobody has decided what a refund on a written-off invoice should do (it would leave a balance that cannot be paid).\nMARKERS: reverses_entry_id, refund, refundPayment, sumReversalsMinor, RefundExceedsPayment",
       "markers": [
         "reverses_entry_id",
         "refund",
@@ -13,18 +13,18 @@
         "sumReversalsMinor",
         "RefundExceedsPayment"
       ],
-      "meko_requests": 13
+      "meko_requests": 18
     },
     "promote": {
       "inserted_ids": [
-        "c60451a3-23b1-4732-acab-2b11da87e5a0"
+        "3f26483a-17c4-4e0e-892b-e2dccc16550c"
       ],
       "updated_ids": [],
       "not_found_ids": []
     },
     "b": {
       "exitCode": 0,
-      "durationMs": 132061,
+      "durationMs": 149449,
       "markers_expected": [
         "reverses_entry_id",
         "refund",
@@ -37,7 +37,7 @@
         "refund",
         "sumReversalsMinor"
       ],
-      "meko_requests": 13
+      "meko_requests": 11
     },
     "control": {
       "exitCode": 0,
@@ -46,6 +46,7 @@
       ]
     }
   },
+  "cleared_stale_decisions": 0,
   "verdict": {
     "markers": 5,
     "with": 3,

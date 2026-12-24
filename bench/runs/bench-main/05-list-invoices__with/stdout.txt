@@ -1,0 +1,22 @@
+I added `GET /invoices?marina_id=…&limit=…&cursor=…`, which lists one marina's invoices newest first. Tests (102) and typecheck pass. `npm run build` fails because `tsconfig.build.json`, which the build script points to, doesn't exist here.
+
+**What it does**, following the datapack's API conventions and standards:
+- It returns `{ "invoices": [...], "next_cursor": "…" | null }`.
+- Paging is by cursor, not offset, so invoices issued while the client is paging don't shift the pages. The invoice ID breaks ties between invoices created in the same second.
+- `limit` defaults to 50 and can be at most 200.
+- A marina the caller can't see returns `404 not_found`. A bad `limit`, `cursor` or `marina_id` returns `400 invalid_request`, and an unknown parameter returns `400 unknown_field`.
+- Each invoice includes `balance_minor`, as the single-invoice endpoint does, fetched in the same query. Voided invoices are included, with `voided_at` set.
+
+**Main changes**
+- The handler is `getInvoices` in `src/routes/invoices.ts`, with the logic in `src/invoices.ts` and the new `src/cursor.ts`.
+- The SQL is in `src/db/queries/invoices.ts`, and both the Postgres and in-memory stores support it.
+- A new migration, `0007_add_invoices_marina_id_index.sql`, adds the index that large marinas need. I updated the migration tests to expect it.
+
+**Before you merge or deploy**
+- **Migration number clash:** the datapack shows that the refund and write-off work also use `0007`. I used it too, because the runner rejects gaps in this checkout. Whoever merges later has to renumber.
+- **Query string:** this project has no HTTP server, so I added an optional `query` field to `RequestContext`. Whatever hosts the handlers needs to fill it in, or every list request will fail for lack of `marina_id`.
+- **Write-offs:** that work adds `written_off_minor` to the single-invoice response. Add it to the list too when the two are merged.
+- **Index build:** creating the index blocks writes to `invoices` while it runs.
+- **Not tested on Postgres:** the SQL was only checked against a fake database, and I didn't run the standards checker.
+
+I didn't write anything to the datapack beyond opening the conversation it requires. I can save a note there about the third claim on `0007` if you like.

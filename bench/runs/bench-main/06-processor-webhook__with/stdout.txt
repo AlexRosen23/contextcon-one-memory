@@ -1,0 +1,20 @@
+I added `postCardSettlement`, which records a settlement as a payment against its invoice, once per `settlement_id`. Typecheck passes and all 95 tests pass, using the in-memory store; the new SQL and migration haven't run against Postgres. `npm run build` fails because `tsconfig.build.json`, which it points to, doesn't exist.
+
+**Changes**
+- **Handler and logic:** `src/routes/settlements.ts` and `src/settlements.ts`, with tests beside each.
+- **Storage:** a new `processor_settlements` table (`migrations/0007_create_processor_settlements.sql`), plus its queries and store methods.
+- **Retries:** a repeat returns the original payment with a 201. The same `settlement_id` with a different invoice, amount or currency gets a 409 `settlement_conflict`.
+- **Type changes:** a missing or retyped field gets a 400, records nothing and logs `settlement_rejected`. Nothing is converted.
+- **Existing tests:** I updated the migration counts in `migrate.test.ts`.
+
+**Where I departed from team conventions**
+- Extra payload fields are ignored and logged, not rejected.
+- Duplicates are blocked permanently by settlement ID, not by the 24-hour `Idempotency-Key`.
+
+**Before this goes live**
+1. **Check the field names.** You didn't give me a sample, so I assumed `settlement_id`, `invoice_id` (our ID), `amount_minor` (integer cents or pence) and `currency`. Compare them with a real notification.
+2. **Verify the processor's signature.** The handler only requires an authenticated caller, and I don't know the processor's signing scheme. Whatever calls it must verify the signature, then supply an actor whose `marina_ids` cover the invoices being paid. Without that check, a forged request could mark invoices paid.
+3. **Decide what happens to money we can't apply.** An unknown, void or already paid invoice, an overpayment or a currency mismatch returns an error, so the processor keeps retrying. Each attempt is logged for someone to follow up, so set an alert on `settlement_rejected`.
+4. **Renumber the migration if needed.** The shared notes show refund and write-off work also using `0007`, so whoever merges later has to renumber.
+
+I also saved these decisions to `berthwise-context` so other agents can find them.

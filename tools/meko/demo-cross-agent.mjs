@@ -201,6 +201,32 @@ async function main({ skipControl }) {
   }
   summary.cleared_stale_decisions = staleIds.length;
 
+  // Deleting the memory is not enough. Act 2 *promotes* the decision into the knowledge base, and
+  // a promoted memory no longer comes back from memory_search — it comes back from
+  // context_search, under knowledge_base, which is exactly where Act 1's agent will look. So check
+  // there too, and say plainly that the run is compromised rather than producing a result that
+  // looks like transfer and is really recall.
+  const promotedCheck = await callTool('context_search', {
+    query: 'reversal of a payment represented in the ledger MARKERS',
+    conversation_id: bootstrap,
+    datapack_id: dp,
+    limit: 10,
+  });
+  const promotedHit = (promotedCheck?.results?.knowledge_base ?? []).some((r) =>
+    /MARKERS\s*:/i.test(r.chunk_text ?? ''),
+  );
+  summary.prior_decision_in_knowledge_base = promotedHit;
+  if (promotedHit) {
+    log('');
+    log('  ⚠ A previous run\'s decision is still PROMOTED in the knowledge base, where Act 1 will');
+    log('    find it. This run will measure recall, not decision-making, and the two are not the');
+    log('    same claim. Reset the datapack first:');
+    log('');
+    log('        scripts/seed-datapack.sh --reset');
+    log('');
+    log('    Continuing anyway, with summary.json recording that this run is compromised.');
+  }
+
   // ---------------------------------------------------------------- Act 1
   act(1, 'Claude Code decides how a reversal is represented');
   const beforeA = (await metrics(dp)).total_requests;
