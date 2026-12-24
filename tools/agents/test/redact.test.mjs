@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 import { hasLeak, hasLiteralHomePath, redact } from '../redact.mjs';
 
@@ -47,6 +48,29 @@ describe('redact', () => {
   it('is idempotent', () => {
     const once = redact('/Users/a/b and $HOME/c', REPO);
     assert.equal(redact(once, REPO), once);
+  });
+});
+
+describe('the account name, with no path around it', () => {
+  // `ls -l` prints the owner in a column. Two committed logs carried the account name that way and
+  // passed both path patterns, because an owner column is not a path.
+  const me = os.userInfo().username;
+
+  it('redacts the ls -l owner column', () => {
+    const line = `drwxr-xr-x@ 6 ${me}  staff  192 Dec 23 18:55 src`;
+    const out = redact(line, REPO);
+    assert.ok(!out.includes(me), out);
+    assert.match(out, /<user>/);
+  });
+
+  it('hasLeak flags a bare account name', () => {
+    assert.ok(hasLeak(`owner: ${me}`));
+  });
+
+  it('leaves a GitHub org name that differs only in capitalisation', () => {
+    // The git remote is the one real identifier this repository is allowed to carry.
+    const url = 'https://github.com/AlexRosen23/contextcon-one-memory.git';
+    assert.equal(redact(url, REPO), url);
   });
 });
 

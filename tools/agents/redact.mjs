@@ -18,6 +18,7 @@
 //   node tools/agents/redact.mjs <file|dir>...   # rewrites in place, reports what changed
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -48,6 +49,26 @@ const HOME_VAR_PATH = new RegExp(String.raw`\$\{?HOME\}?/${PATH_TAIL}`, 'g');
  * @param {string} text  captured stdout or stderr
  * @param {string} repoRoot  absolute path of this repository
  */
+/**
+ * The machine account name, looked up at run time and never written into this file.
+ *
+ * A path is not the only way a log names its operator. `ls -l` prints the owner in a column, and
+ * `whoami`, `stat` and `git config user.name` print it on its own. Two committed Codex logs carried
+ * it in exactly that form and sailed past both path patterns, because it is not a path at all.
+ *
+ * Matched case-sensitively, at word boundaries, so a GitHub org name differing only in
+ * capitalisation is untouched -- the git remote is the one real identifier this repo may carry.
+ */
+const USERNAME = (() => {
+  try {
+    const name = os.userInfo().username;
+    return name && name.length >= 3 && name !== 'root' ? name : null;
+  } catch {
+    return null;
+  }
+})();
+const USERNAME_RE = USERNAME ? new RegExp(String.raw`\b${USERNAME}\b`, 'g') : null;
+
 export function redact(text, repoRoot = DEFAULT_ROOT) {
   if (!text) return text;
   const root = repoRoot.replace(/\/$/, '');
@@ -67,6 +88,10 @@ export function redact(text, repoRoot = DEFAULT_ROOT) {
 
   // 4. `$HOME/…` and `${HOME}/…`, which an agent writes when composing a shell command.
   out = out.replace(HOME_VAR_PATH, '<redacted path>');
+
+  // 5. The account name on its own, with no path around it — the `ls -l` owner column, `whoami`,
+  //    `stat`. Last, so the path rules above have already removed the paths that contain it.
+  if (USERNAME_RE) out = out.replace(USERNAME_RE, '<user>');
 
   return out;
 }
@@ -89,6 +114,11 @@ export function hasLiteralHomePath(text) {
  * unrelated private tool.
  */
 export function hasLeak(text) {
+  if (USERNAME_RE && USERNAME_RE.test(text)) {
+    USERNAME_RE.lastIndex = 0;
+    return true;
+  }
+  USERNAME_RE && (USERNAME_RE.lastIndex = 0);
   return (
     /(?:\/Users|\/home)\/[^/\s'"`]+/.test(text) ||
     /~\/[^\s'"`]+/.test(text) ||
