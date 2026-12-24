@@ -17,3 +17,6 @@ __pycache__/
 # Local Meko wiring: contains a bearer token, never committed
 .meko-local/
 bench/runs/**/workspace/
+
+# Video build scratch (regenerate with submission/make_video.py)
+submission/frames/
