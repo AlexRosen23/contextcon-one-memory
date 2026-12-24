@@ -1,0 +1,16 @@
+{
+  "name": "@quillhaven/standards-checker",
+  "version": "1.0.0",
+  "description": "Deterministic, zero-dependency linter for the fictional Berthwise engineering standards",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "standards-checker": "./check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/rules.test.mjs"
+  }
+}

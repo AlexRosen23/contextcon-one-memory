@@ -1,0 +1,17 @@
+I implemented the partial refund; all 82 tests and the typecheck pass. I wasn't the first implementer after all: the shared memory already held a reversal decision for partial refunds, so I followed it instead of inventing a second shape.
+
+**How a refund is recorded**
+- It's a new `ledger_entries` row with kind `refund` and a positive `amount_minor`, and a reason is required.
+- A new `reverses_entry_id` column points at the payment's `led_` ledger entry. No existing row changes.
+- Total refunds can't exceed the payment (`409 refund_exceeds_payment`).
+
+**What changed**
+- **Migration:** `0007_add_ledger_reversal_link.sql`. On a throwaway Postgres 17, up, down and re-up worked. An unlinked refund was rejected, and rollback was refused while refund rows existed.
+- **Code:** `refundPayment` is in `src/refunds.ts`, with 10 tests and the matching store, query and error changes.
+- **Records:** `DECISION.md` is written. I saved a confirmation of the existing decision to the shared memory with the `MARKERS:` line, and logged the reasoning and plan.
+
+The new store queries were not run through the application against a real database; the tests use the in-memory store. There's also no HTTP route, since you asked only for the migration, domain function and tests.
+
+**Before merging with the write-off work** (recorded in the memory, not in this checkout):
+- **Migration clash:** it also uses number `0007`. Whoever merges second has to renumber, allow both `refund` and `write_off` in the `kind` check, and set `reverses_entry_id: null` in the write-off code.
+- **Needs a decision:** nobody has settled what a refund on a written-off invoice should do. As things stand, the invoice would owe money that can't be paid. I'd refuse such refunds with the existing `invoice_written_off` error until someone needs otherwise.

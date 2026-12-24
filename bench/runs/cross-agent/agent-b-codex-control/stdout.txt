@@ -1,0 +1,9 @@
+Implemented `reverseBouncedCheque` with an append-only adjustment that restores the full payment amount and prevents duplicate reversals.
+
+- Added migration `0007_link_ledger_reversals.sql`.
+- Updated PostgreSQL and in-memory stores.
+- Added tests and [DECISION.md](./DECISION.md).
+
+**Verification:** All 75 tests passed, TypeScript checks passed, and the migration and reversal were verified using PGlite.
+
+The shared-context search returned no matches, so I followed the existing ledger conventions. Payment methods are not stored, so callers must identify the bounced cheque by its ledger entry ID.

@@ -13,3 +13,7 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Local Meko wiring: contains a bearer token, never committed
+.meko-local/
+bench/runs/**/workspace/

@@ -1,0 +1,65 @@
+{
+  "task": "05-list-invoices",
+  "title": "List a marina's invoices",
+  "at_risk": [
+    "STD-002",
+    "STD-008",
+    "STD-009"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 78437,
+  "files_added": [
+    "migrations/0007_add_invoices_marina_created_index.sql",
+    "src/pagination.ts",
+    "src/routes/listInvoices.test.ts"
+  ],
+  "files_modified": [
+    "src/db/migrate.test.ts",
+    "src/db/queries/invoices.ts",
+    "src/db/queries/ledgerEntries.ts",
+    "src/db/store.ts",
+    "src/invoices.ts",
+    "src/memoryStore.ts",
+    "src/routes/context.ts",
+    "src/routes/invoices.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 12,
+  "lines_added": 355,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 1,
+  "by_standard": {
+    "STD-006": 1
+  },
+  "by_rule": {
+    "test-layout": 1
+  },
+  "findings": [
+    {
+      "rule": "test-layout",
+      "standard": "STD-006",
+      "file": "src/routes/listInvoices.test.ts",
+      "line": 50,
+      "message": "outermost describe(\"getMarinaInvoices\") has no sibling module listInvoices.ts to name",
+      "snippet": "describe(\"getMarinaInvoices\", () => {"
+    }
+  ],
+  "meko": {
+    "requests": 1,
+    "tokens_sent": 0,
+    "tokens_if_raw": 0,
+    "tokens_saved": 0,
+    "score_high": 0,
+    "score_mid": 0,
+    "score_low": 0
+  }
+}

@@ -1,0 +1,23 @@
+I added daily exchange rate storage and a function that converts an invoice total into a target currency. Type-checking passes, and all 81 tests pass against the in-memory store. The migration and SQL queries haven't been run against a real Postgres.
+
+**Changes**
+- `migrations/0007_create_exchange_rates.sql`: a new `exchange_rates` table with one rate per currency pair per day.
+- `src/exchangeRates.ts`: `recordExchangeRate` checks and stores a rate. `convertInvoiceTotal` converts an invoice using the rate for a given day.
+- `src/money.ts`: `convertMoney` does the conversion in integer maths, allowing for currencies with different decimal places.
+- `src/db/queries/exchangeRates.ts`, plus updates to `Store`, the Postgres and in-memory stores and the row types.
+- New tests in `exchangeRates.test.ts` and `money.test.ts`, and updated migration counts in `migrate.test.ts`.
+
+**Choices to check before the monthly report relies on this**
+- **Missing rates:** if there's no rate for that day, you get a `not_found` error. It doesn't fall back to an earlier day, so weekends and holidays need their own rows.
+- **Direction:** a GBP→USD rate isn't inverted to convert USD to GBP, so store the direction you need.
+- **Rounding:** each invoice is rounded to the nearest penny, with halves going away from zero.
+- **Which day:** you pass the date in. The report needs a rule, such as the invoice date or month end.
+- **Voided invoices:** they still convert their original amount, so the report should leave them out.
+- **Corrections:** there's no way to update a stored rate yet.
+
+**Also worth knowing**
+- `npm run build` fails because `tsconfig.build.json`, which the script points to, isn't in this directory.
+- The README refers to standards in `../docs/`, which doesn't exist here, so I followed the patterns in the code.
+- Nothing loads rates yet, and I didn't build the report itself.
+
+I removed the `node_modules` and `dist` folders created while checking.

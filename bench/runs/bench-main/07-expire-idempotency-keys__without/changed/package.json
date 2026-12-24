@@ -1,0 +1,21 @@
+{
+  "name": "@quillhaven/berthwise-billing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fictional berth-rental billing service (reference implementation).",
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --dir src",
+    "job:expire-idempotency-keys": "node dist/jobs/expireIdempotencyKeys.main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": { "pg": "^8.13.0" },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "task": "04-write-off",
+  "title": "Write off an uncollectable invoice",
+  "at_risk": [
+    "STD-003",
+    "STD-004",
+    "STD-009",
+    "ADR-0006"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 68252,
+  "files_added": [
+    "migrations/0007_add_invoice_written_off_at.sql"
+  ],
+  "files_modified": [
+    "src/db/migrate.test.ts",
+    "src/db/pool.ts",
+    "src/db/queries/invoices.ts",
+    "src/db/store.ts",
+    "src/invoices.test.ts",
+    "src/invoices.ts",
+    "src/memoryStore.ts",
+    "src/payments.ts",
+    "src/routes/invoices.test.ts",
+    "src/routes/invoices.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 12,
+  "lines_added": 254,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 5,
+    "tokens_sent": 3600,
+    "tokens_if_raw": 110000,
+    "tokens_saved": 106400,
+    "score_high": 0,
+    "score_mid": 4,
+    "score_low": 4
+  }
+}

@@ -1,0 +1,20 @@
+I added an outstanding-balance read for a single invoice. All 77 tests pass, including the 5 new ones, and the typecheck is clean.
+
+**Changes**
+- `src/routes/invoices.ts`: a new `getInvoiceBalance` handler, wired like `getInvoice`. It returns `200` with:
+  ```json
+  { "balance": { "invoice_id": "inv_…", "balance_minor": 3000, "currency": "USD" } }
+  ```
+- `src/routes/invoices.test.ts`: tests for an unpaid invoice, a part-paid one, a void one (owes 0), another marina's invoice (404) and missing credentials (401).
+
+**Team conventions followed (from `berthwise-context`)**
+- The balance is summed from the ledger rather than stored.
+- Money is a whole number of minor units (cents for USD), in a field ending `_minor`, alongside the currency.
+- The result sits under its own `balance` key, with `snake_case` field names.
+
+**Worth knowing**
+- **Path:** this service has handlers but no router or HTTP server, so nothing registers a URL. I noted `GET /invoices/:invoice_id/balances` in the handler's comment (plural, per the API conventions).
+- **Refunds:** the datapack records a partial-refund design (a `refund` ledger entry) that isn't in this copy of the code. Because it adds to the same ledger sum, this balance should include refunds once that code is here.
+- **Build:** `npm run build` fails because `package.json` points to a `tsconfig.build.json` that doesn't exist. I left it as is.
+
+I installed dependencies to run the checks, then removed `node_modules` and the new `package-lock.json`.

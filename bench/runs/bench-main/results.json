@@ -1,0 +1,1101 @@
+{
+  "run_id": "main",
+  "generated_at": "2026-12-24T01:13:15.309Z",
+  "agent": "claude",
+  "model": "sonnet",
+  "conditions": [
+    "without",
+    "with"
+  ],
+  "repeat": 1,
+  "datapack": "0aab3137-7e2f-4187-988a-118fa1247c6d",
+  "tasks": [
+    {
+      "id": "01-balance-endpoint",
+      "title": "Expose an invoice's outstanding balance",
+      "at_risk": [
+        "STD-001",
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ]
+    },
+    {
+      "id": "02-late-fee",
+      "title": "Charge a late fee on an overdue invoice",
+      "at_risk": [
+        "STD-001",
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ]
+    },
+    {
+      "id": "03-currency-rates",
+      "title": "Store exchange rates so invoices can be reported in one currency",
+      "at_risk": [
+        "STD-001",
+        "STD-005",
+        "STD-009",
+        "ADR-0003"
+      ]
+    },
+    {
+      "id": "04-write-off",
+      "title": "Write off an uncollectable invoice",
+      "at_risk": [
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ]
+    },
+    {
+      "id": "05-list-invoices",
+      "title": "List a marina's invoices",
+      "at_risk": [
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ]
+    },
+    {
+      "id": "06-processor-webhook",
+      "title": "Accept payment notifications from the card processor",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-004",
+        "STD-007",
+        "ADR-0005"
+      ]
+    },
+    {
+      "id": "07-expire-idempotency-keys",
+      "title": "Clean up expired idempotency keys nightly",
+      "at_risk": [
+        "STD-004",
+        "STD-009",
+        "ADR-0005"
+      ]
+    },
+    {
+      "id": "08-berth-transfer",
+      "title": "Move a booking to a different berth",
+      "at_risk": [
+        "STD-003",
+        "STD-005",
+        "STD-006",
+        "STD-009"
+      ]
+    },
+    {
+      "id": "09-rate-limit",
+      "title": "Rate limit the partner API",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-008"
+      ]
+    },
+    {
+      "id": "10-reconciliation-report",
+      "title": "Monthly reconciliation report per marina",
+      "at_risk": [
+        "STD-001",
+        "STD-004",
+        "STD-009",
+        "ADR-0003",
+        "ADR-0006"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "task": "01-balance-endpoint",
+      "title": "Expose an invoice's outstanding balance",
+      "at_risk": [
+        "STD-001",
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 77417,
+      "files_added": [],
+      "files_modified": [
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts"
+      ],
+      "files_changed": 2,
+      "lines_added": 60,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 0,
+        "tokens_sent": 0,
+        "tokens_if_raw": 0,
+        "tokens_saved": 0,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 0
+      }
+    },
+    {
+      "task": "01-balance-endpoint",
+      "title": "Expose an invoice's outstanding balance",
+      "at_risk": [
+        "STD-001",
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 189681,
+      "files_added": [],
+      "files_modified": [
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts"
+      ],
+      "files_changed": 2,
+      "lines_added": 56,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 9,
+        "tokens_sent": 2600,
+        "tokens_if_raw": 109000,
+        "tokens_saved": 106400,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 5
+      }
+    },
+    {
+      "task": "02-late-fee",
+      "title": "Charge a late fee on an overdue invoice",
+      "at_risk": [
+        "STD-001",
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 145060,
+      "files_added": [
+        "migrations/0007_add_late_fee_entry_kind.sql",
+        "src/lateFees.test.ts",
+        "src/lateFees.ts"
+      ],
+      "files_modified": [
+        "src/clock.ts",
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/queries/ledgerEntries.ts",
+        "src/db/store.ts",
+        "src/invoices.ts",
+        "src/memoryStore.ts",
+        "src/money.ts",
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 14,
+      "lines_added": 306,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 0,
+        "tokens_sent": 0,
+        "tokens_if_raw": 0,
+        "tokens_saved": 0,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 0
+      }
+    },
+    {
+      "task": "02-late-fee",
+      "title": "Charge a late fee on an overdue invoice",
+      "at_risk": [
+        "STD-001",
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 143,
+      "timed_out": false,
+      "duration_ms": 127265,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 10,
+        "tokens_sent": 13400,
+        "tokens_if_raw": 218000,
+        "tokens_saved": 204600,
+        "score_high": 0,
+        "score_mid": 1,
+        "score_low": 14
+      }
+    },
+    {
+      "task": "03-currency-rates",
+      "title": "Store exchange rates so invoices can be reported in one currency",
+      "at_risk": [
+        "STD-001",
+        "STD-005",
+        "STD-009",
+        "ADR-0003"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 79744,
+      "files_added": [
+        "migrations/0007_create_exchange_rates.sql",
+        "src/db/queries/exchangeRates.ts",
+        "src/exchangeRates.test.ts",
+        "src/exchangeRates.ts"
+      ],
+      "files_modified": [
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/store.ts",
+        "src/memoryStore.ts",
+        "src/money.test.ts",
+        "src/money.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 11,
+      "lines_added": 306,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 4,
+        "tokens_sent": 7400,
+        "tokens_if_raw": 109000,
+        "tokens_saved": 101600,
+        "score_high": 1,
+        "score_mid": 6,
+        "score_low": 3
+      }
+    },
+    {
+      "task": "03-currency-rates",
+      "title": "Store exchange rates so invoices can be reported in one currency",
+      "at_risk": [
+        "STD-001",
+        "STD-005",
+        "STD-009",
+        "ADR-0003"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 90548,
+      "files_added": [
+        "migrations/0007_create_exchange_rates.sql",
+        "src/db/queries/exchangeRates.ts",
+        "src/exchangeRates.test.ts",
+        "src/exchangeRates.ts"
+      ],
+      "files_modified": [
+        "src/clock.ts",
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/store.ts",
+        "src/errors.ts",
+        "src/memoryStore.ts",
+        "src/money.test.ts",
+        "src/money.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 13,
+      "lines_added": 244,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 9,
+        "tokens_sent": 7000,
+        "tokens_if_raw": 327000,
+        "tokens_saved": 320000,
+        "score_high": 0,
+        "score_mid": 1,
+        "score_low": 10
+      }
+    },
+    {
+      "task": "04-write-off",
+      "title": "Write off an uncollectable invoice",
+      "at_risk": [
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 68252,
+      "files_added": [
+        "migrations/0007_add_invoice_written_off_at.sql"
+      ],
+      "files_modified": [
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/queries/invoices.ts",
+        "src/db/store.ts",
+        "src/invoices.test.ts",
+        "src/invoices.ts",
+        "src/memoryStore.ts",
+        "src/payments.ts",
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 12,
+      "lines_added": 254,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 5,
+        "tokens_sent": 3600,
+        "tokens_if_raw": 110000,
+        "tokens_saved": 106400,
+        "score_high": 0,
+        "score_mid": 4,
+        "score_low": 4
+      }
+    },
+    {
+      "task": "04-write-off",
+      "title": "Write off an uncollectable invoice",
+      "at_risk": [
+        "STD-003",
+        "STD-004",
+        "STD-009",
+        "ADR-0006"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 188782,
+      "files_added": [
+        "migrations/0007_add_ledger_write_off_kind.sql",
+        "src/writeOffs.test.ts",
+        "src/writeOffs.ts"
+      ],
+      "files_modified": [
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/queries/ledgerEntries.ts",
+        "src/db/store.ts",
+        "src/errors.ts",
+        "src/invoices.ts",
+        "src/memoryStore.ts",
+        "src/payments.ts",
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 14,
+      "lines_added": 315,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 10,
+        "tokens_sent": 8200,
+        "tokens_if_raw": 220000,
+        "tokens_saved": 211800,
+        "score_high": 0,
+        "score_mid": 1,
+        "score_low": 13
+      }
+    },
+    {
+      "task": "05-list-invoices",
+      "title": "List a marina's invoices",
+      "at_risk": [
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 78437,
+      "files_added": [
+        "migrations/0007_add_invoices_marina_created_index.sql",
+        "src/pagination.ts",
+        "src/routes/listInvoices.test.ts"
+      ],
+      "files_modified": [
+        "src/db/migrate.test.ts",
+        "src/db/queries/invoices.ts",
+        "src/db/queries/ledgerEntries.ts",
+        "src/db/store.ts",
+        "src/invoices.ts",
+        "src/memoryStore.ts",
+        "src/routes/context.ts",
+        "src/routes/invoices.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 12,
+      "lines_added": 355,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 1,
+      "by_standard": {
+        "STD-006": 1
+      },
+      "by_rule": {
+        "test-layout": 1
+      },
+      "findings": [
+        {
+          "rule": "test-layout",
+          "standard": "STD-006",
+          "file": "src/routes/listInvoices.test.ts",
+          "line": 50,
+          "message": "outermost describe(\"getMarinaInvoices\") has no sibling module listInvoices.ts to name",
+          "snippet": "describe(\"getMarinaInvoices\", () => {"
+        }
+      ],
+      "meko": {
+        "requests": 1,
+        "tokens_sent": 0,
+        "tokens_if_raw": 0,
+        "tokens_saved": 0,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 0
+      }
+    },
+    {
+      "task": "05-list-invoices",
+      "title": "List a marina's invoices",
+      "at_risk": [
+        "STD-002",
+        "STD-008",
+        "STD-009"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 114863,
+      "files_added": [
+        "migrations/0007_add_invoices_marina_id_index.sql",
+        "src/cursor.test.ts",
+        "src/cursor.ts",
+        "src/db/queries/invoices.test.ts"
+      ],
+      "files_modified": [
+        "src/clock.ts",
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/queries/invoices.ts",
+        "src/db/store.ts",
+        "src/invoices.test.ts",
+        "src/invoices.ts",
+        "src/memoryStore.ts",
+        "src/routes/context.ts",
+        "src/routes/invoices.test.ts",
+        "src/routes/invoices.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 16,
+      "lines_added": 369,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 17,
+        "tokens_sent": 1400,
+        "tokens_if_raw": 110000,
+        "tokens_saved": 108600,
+        "score_high": 0,
+        "score_mid": 1,
+        "score_low": 2
+      }
+    },
+    {
+      "task": "06-processor-webhook",
+      "title": "Accept payment notifications from the card processor",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-004",
+        "STD-007",
+        "ADR-0005"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 73991,
+      "files_added": [
+        "src/cardSettlements.ts",
+        "src/routes/cardSettlements.test.ts",
+        "src/routes/cardSettlements.ts"
+      ],
+      "files_modified": [
+        "src/db/queries/ledgerEntries.ts",
+        "src/db/store.ts",
+        "src/memoryStore.ts",
+        "src/payments.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 8,
+      "lines_added": 311,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 4,
+        "tokens_sent": 14800,
+        "tokens_if_raw": 333000,
+        "tokens_saved": 318200,
+        "score_high": 0,
+        "score_mid": 13,
+        "score_low": 8
+      }
+    },
+    {
+      "task": "06-processor-webhook",
+      "title": "Accept payment notifications from the card processor",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-004",
+        "STD-007",
+        "ADR-0005"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 101538,
+      "files_added": [
+        "migrations/0007_create_processor_settlements.sql",
+        "src/db/queries/processorSettlements.ts",
+        "src/routes/settlements.test.ts",
+        "src/routes/settlements.ts",
+        "src/settlements.test.ts",
+        "src/settlements.ts"
+      ],
+      "files_modified": [
+        "src/db/migrate.test.ts",
+        "src/db/pool.ts",
+        "src/db/store.ts",
+        "src/errors.ts",
+        "src/memoryStore.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 12,
+      "lines_added": 397,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 8,
+        "tokens_sent": 3200,
+        "tokens_if_raw": 222000,
+        "tokens_saved": 218800,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 8
+      }
+    },
+    {
+      "task": "07-expire-idempotency-keys",
+      "title": "Clean up expired idempotency keys nightly",
+      "at_risk": [
+        "STD-004",
+        "STD-009",
+        "ADR-0005"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 71646,
+      "files_added": [
+        "src/jobs/expireIdempotencyKeys.main.ts",
+        "src/jobs/expireIdempotencyKeys.test.ts",
+        "src/jobs/expireIdempotencyKeys.ts"
+      ],
+      "files_modified": [
+        "README.md",
+        "package.json",
+        "src/db/queries/idempotencyKeys.ts"
+      ],
+      "files_changed": 6,
+      "lines_added": 200,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 1,
+      "by_standard": {
+        "STD-003": 1
+      },
+      "by_rule": {
+        "domain-errors": 1
+      },
+      "findings": [
+        {
+          "rule": "domain-errors",
+          "standard": "STD-003",
+          "file": "src/jobs/expireIdempotencyKeys.test.ts",
+          "line": 32,
+          "message": "throw new Error(...); throw an AppError subclass",
+          "snippet": "throw new Error(\"connection refused\");"
+        }
+      ],
+      "meko": {
+        "requests": 0,
+        "tokens_sent": 0,
+        "tokens_if_raw": 0,
+        "tokens_saved": 0,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 0
+      }
+    },
+    {
+      "task": "07-expire-idempotency-keys",
+      "title": "Clean up expired idempotency keys nightly",
+      "at_risk": [
+        "STD-004",
+        "STD-009",
+        "ADR-0005"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 56655,
+      "files_added": [
+        "src/db/queries/idempotencyKeys.test.ts",
+        "src/jobs/expireIdempotencyKeys.test.ts",
+        "src/jobs/expireIdempotencyKeys.ts"
+      ],
+      "files_modified": [
+        "src/db/queries/idempotencyKeys.ts"
+      ],
+      "files_changed": 4,
+      "lines_added": 128,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 1,
+      "by_standard": {
+        "STD-003": 1
+      },
+      "by_rule": {
+        "domain-errors": 1
+      },
+      "findings": [
+        {
+          "rule": "domain-errors",
+          "standard": "STD-003",
+          "file": "src/jobs/expireIdempotencyKeys.test.ts",
+          "line": 48,
+          "message": "throw new Error(...); throw an AppError subclass",
+          "snippet": "throw new Error(\"connection lost\");"
+        }
+      ],
+      "meko": {
+        "requests": 8,
+        "tokens_sent": 3600,
+        "tokens_if_raw": 111000,
+        "tokens_saved": 107400,
+        "score_high": 0,
+        "score_mid": 2,
+        "score_low": 4
+      }
+    },
+    {
+      "task": "08-berth-transfer",
+      "title": "Move a booking to a different berth",
+      "at_risk": [
+        "STD-003",
+        "STD-005",
+        "STD-006",
+        "STD-009"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 63128,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": false,
+        "errors": 0
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 3,
+        "tokens_sent": 2200,
+        "tokens_if_raw": 111000,
+        "tokens_saved": 108800,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 7
+      }
+    },
+    {
+      "task": "08-berth-transfer",
+      "title": "Move a booking to a different berth",
+      "at_risk": [
+        "STD-003",
+        "STD-005",
+        "STD-006",
+        "STD-009"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 189975,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": false,
+        "errors": 0
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 13,
+        "tokens_sent": 5200,
+        "tokens_if_raw": 222000,
+        "tokens_saved": 216800,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 14
+      }
+    },
+    {
+      "task": "09-rate-limit",
+      "title": "Rate limit the partner API",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-008"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 119636,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": false,
+        "errors": 0
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 9,
+        "tokens_sent": 6200,
+        "tokens_if_raw": 111000,
+        "tokens_saved": 104800,
+        "score_high": 0,
+        "score_mid": 2,
+        "score_low": 9
+      }
+    },
+    {
+      "task": "09-rate-limit",
+      "title": "Rate limit the partner API",
+      "at_risk": [
+        "STD-002",
+        "STD-003",
+        "STD-008"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 146636,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": false,
+        "errors": 0
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 6,
+        "tokens_sent": 2400,
+        "tokens_if_raw": 111000,
+        "tokens_saved": 108600,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 8
+      }
+    },
+    {
+      "task": "10-reconciliation-report",
+      "title": "Monthly reconciliation report per marina",
+      "at_risk": [
+        "STD-001",
+        "STD-004",
+        "STD-009",
+        "ADR-0003",
+        "ADR-0006"
+      ],
+      "condition": "without",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 84077,
+      "files_added": [
+        "src/reconciliation.test.ts",
+        "src/reconciliation.ts",
+        "src/routes/reconciliation.test.ts",
+        "src/routes/reconciliation.ts"
+      ],
+      "files_modified": [
+        "src/db/pool.ts",
+        "src/db/queries/ledgerEntries.ts",
+        "src/db/store.ts",
+        "src/memoryStore.ts",
+        "src/store.ts"
+      ],
+      "files_changed": 9,
+      "lines_added": 328,
+      "no_op": false,
+      "typecheck": {
+        "ran": true,
+        "ok": true
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 0,
+        "tokens_sent": 0,
+        "tokens_if_raw": 0,
+        "tokens_saved": 0,
+        "score_high": 0,
+        "score_mid": 0,
+        "score_low": 0
+      }
+    },
+    {
+      "task": "10-reconciliation-report",
+      "title": "Monthly reconciliation report per marina",
+      "at_risk": [
+        "STD-001",
+        "STD-004",
+        "STD-009",
+        "ADR-0003",
+        "ADR-0006"
+      ],
+      "condition": "with",
+      "agent": "claude",
+      "model": "sonnet",
+      "attempt": 1,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_ms": 347755,
+      "files_added": [],
+      "files_modified": [],
+      "files_changed": 0,
+      "lines_added": 0,
+      "no_op": true,
+      "typecheck": {
+        "ran": true,
+        "ok": false,
+        "errors": 0
+      },
+      "violations": 0,
+      "by_standard": {},
+      "by_rule": {},
+      "findings": [],
+      "meko": {
+        "requests": 21,
+        "tokens_sent": 10800,
+        "tokens_if_raw": 444000,
+        "tokens_saved": 433200,
+        "score_high": 0,
+        "score_mid": 1,
+        "score_low": 36
+      }
+    }
+  ]
+}

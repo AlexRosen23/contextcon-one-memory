@@ -1,0 +1,18 @@
+I added the nightly cleanup: it deletes idempotency keys 24 hours old or older and logs how many it removed. **Nothing schedules it yet**, because I found no scheduler in this directory.
+
+**Changes**
+- **Query:** `deleteExpiredKeys` already existed but nothing called it. It now returns the number of rows deleted.
+- **Job:** the logic is in `src/jobs/expireIdempotencyKeys.ts`, with the entry point in `expireIdempotencyKeys.main.ts`. Run it with `npm run job:expire-idempotency-keys` and `DATABASE_URL` set.
+- **Logs:** a successful run logs `idempotency_keys_expired` with `deleted_count`, including 0. A failed run logs `idempotency_keys_expiry_failed` and exits 1.
+- **Tests and docs:** I added 7 tests and a short README section.
+
+All 79 tests and the typecheck pass. I also ran the job against a throwaway Postgres 17 with four sample rows: it deleted the two expired ones and kept the two newer ones.
+
+**Before you deploy**
+- **Build is broken:** `npm run build` already failed before my change, because `tsconfig.build.json` is missing. The job runs from `dist/`, so that needs fixing first. For my check I compiled with `tsc -p tsconfig.json --outDir dist`.
+- **Schedule it:** add a nightly run in whatever scheduler you use, and alert if neither log event appears for a day.
+- **Rows can outlive 24 hours:** with a nightly run, a row can stay for almost 48 hours. If 24 hours is a hard limit on keeping the data, run it hourly.
+- **What's stored:** the table keeps full response bodies, but only a SHA-256 hash of each request, not the request itself. If response bodies shouldn't be kept at all, cleanup won't solve that.
+- **First run:** it removes the whole backlog in one statement, so run it at a quiet time if the table is large.
+
+The 24-hour window comes from the code's references to ADR-0005. I didn't read the ADR itself, since `../docs/` is outside this directory.

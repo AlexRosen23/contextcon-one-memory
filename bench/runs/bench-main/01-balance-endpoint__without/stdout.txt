@@ -1,0 +1,15 @@
+I added a balance endpoint, `GET /invoices/:invoice_id/balance`. The typecheck passes and all 77 tests pass.
+
+**Changes:**
+- **`src/routes/invoices.ts`:** a new `getInvoiceBalance` handler, set up like `getInvoice`. It returns:
+  ```json
+  { "balance": { "invoice_id": "inv_…", "balance_minor": 3000, "currency": "USD" } }
+  ```
+  The balance is the sum of the invoice's ledger entries, in minor units (cents for USD). Missing credentials give a 401. A missing invoice, or one from a marina you can't see, gives a 404.
+- **`src/routes/invoices.test.ts`:** five tests covering an unpaid invoice, a partial payment, a void invoice (balance 0), another marina's invoice and missing credentials.
+
+The service has no router or HTTP server, so like the other read endpoint it's an exported handler and the path is only noted in its comment.
+
+The README mentions standards and decision records in `../docs/`. I didn't find them, so the response shape follows the existing code and hasn't been checked against them.
+
+I installed dependencies to run the checks, then removed `node_modules` and the generated lockfile.

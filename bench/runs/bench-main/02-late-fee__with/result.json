@@ -1,0 +1,40 @@
+{
+  "task": "02-late-fee",
+  "title": "Charge a late fee on an overdue invoice",
+  "at_risk": [
+    "STD-001",
+    "STD-003",
+    "STD-004",
+    "STD-009",
+    "ADR-0006"
+  ],
+  "condition": "with",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 143,
+  "timed_out": false,
+  "duration_ms": 127265,
+  "files_added": [],
+  "files_modified": [],
+  "files_changed": 0,
+  "lines_added": 0,
+  "no_op": true,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 10,
+    "tokens_sent": 13400,
+    "tokens_if_raw": 218000,
+    "tokens_saved": 204600,
+    "score_high": 0,
+    "score_mid": 1,
+    "score_low": 14
+  }
+}

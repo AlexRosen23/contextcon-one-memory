@@ -1,0 +1,19 @@
+The late fee is implemented: it's added to the invoice balance as a new `late_fee` ledger entry. Typecheck passes and all 81 tests pass, run in a scratch copy because dependencies aren't installed in your directory. I haven't run the new migration against a real Postgres.
+
+**What changed**
+- **Applying the fee:** `applyLateFee` in `src/lateFees.ts` charges 2.5% of the invoice total, rounded half up to the smallest currency unit.
+- **When and why:** the entry records the time, the actor and a reason such as `late fee of 2.5% on $45.00: $45.00 unpaid after due date 2026-03-16`. It's also logged as `late_fee_applied`.
+- **API:** there's a new `postInvoiceLateFee` handler for `POST /invoices/:invoice_id/late-fees`. Reading an invoice now also returns `due_date` and `late_fee`.
+- **Once only:** the code refuses a second fee, and migration `0007` adds a unique index to enforce it in the database.
+- **Voiding:** `voidInvoice` would have treated a late fee as a payment and refused to void. It now checks for actual payments, and voiding an unpaid invoice clears the fee too.
+- **Tests:** I added tests for the fee and its handler, and updated the migration counts in the existing tests.
+
+**Decisions for you or Finance to check**
+- **Due date:** the customer has until the end of the 14th day after issue, in UTC, not marina local time.
+- **Part payments:** the fee is still 2.5% of the full total.
+- **Late payments:** paying after the due date doesn't avoid the fee, even if it hasn't been applied yet.
+- **Old invoices:** any already overdue can be charged too. If the fee should only apply from a launch date, that needs adding.
+
+**Not covered**
+- **No automatic trigger:** something has to call the handler for each overdue invoice. A scheduled job would be the next piece.
+- **Project standards:** the README points to standards and decision records in `../docs/`. That's outside this directory, so I didn't read them and followed the existing code instead. Check the new ledger entry type and the rounding against them.

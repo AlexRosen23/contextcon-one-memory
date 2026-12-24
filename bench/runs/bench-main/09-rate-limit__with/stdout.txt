@@ -1,0 +1,16 @@
+**I didn't add the rate limiting: I changed no files and ran no tests.** The workspace directory was deleted while I was working in it, between 19:05:34 and 19:07:09.
+
+**What happened**
+- At 19:05:27, rate-limit tests that I didn't write appeared in the workspace (`src/rateLimit.test.ts`, `src/routes/context.test.ts`), so another agent was evidently working there too.
+- Two copies of `node tools/bench/run.mjs … --run-id main` are running (PIDs 93866 and 84986), so both use the same run directories.
+- At 19:06:01, results were written to `runs/bench-main/09-rate-limit__with/`. My inference is that the older runner finished its copy of this task, saved the changed files and removed the shared workspace.
+
+**What to do**
+- Don't trust the `09-rate-limit__with` result, since two agents shared its workspace. Check other cells that ran after 18:58:46, when the second runner started, for the same overlap.
+- Stop one of the two runners, then re-run this task. I left both running and didn't recreate the directory. After the deletion, I only listed files and processes and read the results summary and git log in `bench/`.
+
+**What I'd build on the re-run**, based on the team's datapack and the code I read:
+- **Response:** a `RateLimited` subclass of `AppError` in `src/errors.ts`, returning 429 `rate_limited` in the standard error envelope. It would carry a `Retry-After` header and `details.retry_after_seconds`, which means `Response` needs to support headers.
+- **Where it applies:** the check would sit in `requireActor`, so it covers every current handler, including payments, and runs before any idempotency record is written.
+- **Logging and time:** a structured log line with `request_id` and `actor_id`, and time read through `clock.ts`.
+- **Open choices:** I found no team decision on the allowance or on where counters live. In-memory counters would apply per process, and STD-009 says Berthwise runs in three regions, so an actor's real allowance would be higher than the configured one.

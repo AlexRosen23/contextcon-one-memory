@@ -1,0 +1,56 @@
+{
+  "task": "05-list-invoices",
+  "title": "List a marina's invoices",
+  "at_risk": [
+    "STD-002",
+    "STD-008",
+    "STD-009"
+  ],
+  "condition": "with",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 114863,
+  "files_added": [
+    "migrations/0007_add_invoices_marina_id_index.sql",
+    "src/cursor.test.ts",
+    "src/cursor.ts",
+    "src/db/queries/invoices.test.ts"
+  ],
+  "files_modified": [
+    "src/clock.ts",
+    "src/db/migrate.test.ts",
+    "src/db/pool.ts",
+    "src/db/queries/invoices.ts",
+    "src/db/store.ts",
+    "src/invoices.test.ts",
+    "src/invoices.ts",
+    "src/memoryStore.ts",
+    "src/routes/context.ts",
+    "src/routes/invoices.test.ts",
+    "src/routes/invoices.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 16,
+  "lines_added": 369,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 17,
+    "tokens_sent": 1400,
+    "tokens_if_raw": 110000,
+    "tokens_saved": 108600,
+    "score_high": 0,
+    "score_mid": 1,
+    "score_low": 2
+  }
+}

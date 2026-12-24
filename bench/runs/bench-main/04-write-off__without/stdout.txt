@@ -1,0 +1,18 @@
+Finance can now write off the outstanding balance on an invoice with a recorded reason, and the invoice doesn't read as paid. All 84 tests and the typecheck pass.
+
+**What changed**
+- **Endpoint handler:** `postInvoiceWriteOff` handles `POST /invoices/:invoice_id/write-offs` with a `{ "reason": "..." }` body (1–500 characters). It's idempotent and returns 204.
+- **Ledger:** `writeOffInvoice` appends a negative `adjustment` entry for only the amount still owed, with the reason and who did it. Earlier payments and the billed amount stay as they were.
+- **Invoice state:** a new `written_off_at` column (migration `0007`) distinguishes a written-off invoice from a paid or void one, and it shows in `getInvoice`.
+- **Guards:** paid, void and already written-off invoices can't be written off. A written-off invoice can't be paid or voided.
+- **Tests:** I added tests for the domain function, input parsing and the route, and updated the migration counts.
+
+**Check before relying on it**
+- **Permissions:** anyone who can see the marina can write off, because the service has no roles. If only finance should be able to, that needs adding.
+- **Concurrency:** a payment and a write-off arriving at the same moment could both read the old balance and take it below zero. Payments and voids already have this weakness; locking the invoice row would fix all three.
+- **Recovered money:** if a customer pays after a write-off, the payment is rejected. There's no reversal yet.
+- **Not verified:** the new SQL hasn't run against a real Postgres, since tests use the in-memory store.
+- **Standards docs:** the README points to `../docs/`, which I didn't read because it's outside this directory, so I followed the patterns in the code.
+- **Build:** `npm run build` fails because `tsconfig.build.json` doesn't exist. I didn't change that.
+
+Nothing is committed, and `git status` won't show these edits because the repo's `.gitignore` excludes this workspace folder.

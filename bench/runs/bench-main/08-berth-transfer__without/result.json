@@ -1,0 +1,40 @@
+{
+  "task": "08-berth-transfer",
+  "title": "Move a booking to a different berth",
+  "at_risk": [
+    "STD-003",
+    "STD-005",
+    "STD-006",
+    "STD-009"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 63128,
+  "files_added": [],
+  "files_modified": [],
+  "files_changed": 0,
+  "lines_added": 0,
+  "no_op": true,
+  "typecheck": {
+    "ran": true,
+    "ok": false,
+    "errors": 0
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 3,
+    "tokens_sent": 2200,
+    "tokens_if_raw": 111000,
+    "tokens_saved": 108800,
+    "score_high": 0,
+    "score_mid": 0,
+    "score_low": 7
+  }
+}

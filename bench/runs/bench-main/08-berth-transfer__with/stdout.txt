@@ -1,0 +1,18 @@
+I didn't finish this myself: **the working feature saved for this task was written by a second agent running the same task in the same folder**. We overwrote each other's files until its runner saved the results and deleted the folder.
+
+**Do this first:** two copies of `node tools/bench/run.mjs … --run-id main` are running (PIDs 93866 and 84986). Stop one now, probably 84986, the newer one that started me. Otherwise they can collide again on later tasks, and mine may overwrite this task's saved result when I exit.
+
+**What the other agent built** (from its saved code and summary):
+- **Endpoint:** `POST /invoices/:invoice_id/berth-transfers` moves the boat, and `GET` on the invoice now shows each berth's share.
+- **Split:** the charge is divided by days, with the moving day charged to the new berth. The invoice total and ledger don't change.
+- **Migration:** `0007_create_berth_transfers.sql` adds an append-only table of moves.
+- **Checks:** its runner reports a passing typecheck and no standards violations. The agent reports 101 passing tests and a Postgres migration check, which I didn't re-run.
+
+**Before using it**
+- **Assumptions:** the invoice stands in for the booking (there's no booking record), a bigger berth costs the same, and the caller supplies the billing period.
+- **Migration number:** the refund, write-off and card-settlement work also use `0007`, so whatever merges later needs renumbering.
+- **Build:** the agent reports `npm run build` fails because `tsconfig.build.json` is missing.
+
+**Benchmark:** don't count `08-berth-transfer__with`; rerun it with only one runner. Its timings, Meko usage and output may all be affected by the overlap. Check the other `08` and `09` results too.
+
+A copy of the finished result is in `/private/tmp/claude-501/s/114887311024/scratchpad/08-berth-transfer__with.other-run`. Copy it somewhere permanent if you want to keep it.

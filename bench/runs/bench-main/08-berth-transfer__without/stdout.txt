@@ -1,0 +1,21 @@
+**The new tests have never been run, and the workspace no longer exists.** `…/08-berth-transfer__without/workspace` disappeared while I was verifying. The parent folder now holds `result.json`, `stdout.txt` and a `changed/` folder, all dated 18:59, so the benchmark harness probably collected the run and cleaned up. I didn't open them or recreate the workspace, so I can't confirm my edits were captured.
+
+**Already there when I started** (I didn't write it):
+- Migration `0007_create_berth_transfers.sql`.
+- `transfers.ts`: the move day is charged to the new berth, and the split always adds up to the invoice total. The invoice and ledger aren't changed.
+- A transfer endpoint, a `berth_charges` field on the invoice, and the Postgres and in-memory storage for both.
+
+Before my edits it type-checked, and 70 of 72 tests passed. The 2 failures were `migrate.test.ts` still expecting 6 migrations.
+
+**What I changed:**
+- **`src/db/migrate.test.ts`:** updated the expected counts and last filename for migration 0007.
+- **`src/transfers.test.ts` (new):** tests for the split across one or several moves, rounding, first and last day of the month, leap February, rejected moves and input validation.
+- **`src/routes/invoices.test.ts`:** added tests for the endpoint response, the split shown on the invoice, and a retried request moving the booking only once.
+
+I changed no production code. To check the tests, run `npm install && npm test && npm run typecheck` on a restored copy.
+
+**Worth checking before you rely on it:**
+- **Billing month:** invoices don't record one, so the first move's date sets it. A mistyped month or year on that first move would be accepted.
+- **Void invoices:** one that was moved before being voided still shows a per-berth split, even though nothing is owed.
+- **Occupancy:** nothing checks that the destination berth is free.
+- **Not covered:** I didn't run the migration or queries against Postgres, or read the standards in `../docs/`, which is outside this directory.

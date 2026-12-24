@@ -1,0 +1,13 @@
+I added `postCardSettlement` in `src/routes/cardSettlements.ts`. All 96 tests (24 of them new) and the typecheck pass. `npm run build` fails because `package.json` points at a `tsconfig.build.json` that doesn't exist, and I left that alone.
+
+**What changed**
+- **Payload handling** (`src/cardSettlements.ts`): extra fields are ignored. Amounts can be a number or a digit string, but values like `"15.00"` are refused rather than guessed at.
+- **Retries:** the ledger entry id is derived from the settlement id, so a repeat gets the same 200 and no second credit. I didn't rely on the existing idempotency records because they expire after 24 hours. The same id with a different invoice, amount or currency gets a 409.
+- **Failures:** anything that can't be recorded (void or already-paid invoice, overpayment, unreadable field) returns an error and logs `card_settlement_rejected`.
+- **Supporting edits:** I added a `findLedgerEntry` store method, and `recordPayment` now accepts a ledger entry id. The new SQL query hasn't been run against a real Postgres.
+
+**Check before going live**
+1. **Field names are my assumption:** `settlement_id`, `invoice_id`, `amount_minor` (in minor units, e.g. cents) and `currency`. I saw no sample in this directory, so compare them with a real notification.
+2. **Signature verification isn't included.** Your HTTP layer must verify that the request came from the processor before calling the handler, or anyone could mark invoices paid. It also has to supply an actor whose `marina_ids` covers the marinas being billed.
+3. **Rejected payments aren't stored.** Some errors will never succeed on retry, and once the processor gives up, the log line is your only record here. Alert on it, or consider a table for unmatched settlements.
+4. **Possible overpayment race (existing behaviour):** two *different* payments for one invoice arriving at the same moment could both pass the balance check, since `recordPayment` doesn't lock the invoice.

@@ -1,0 +1,19 @@
+I added `getMarinaInvoices`, the handler for `GET /marinas/:marina_id/invoices?limit=&cursor=`. All 94 tests and the typecheck pass. The SQL has not been run against a real Postgres, since the tests use the in-memory store.
+
+**How it behaves**
+- Invoices come newest first. Those created in the same second are ordered by id, so paging doesn't skip or repeat them.
+- The response is `{ invoices, next_cursor }`, and `next_cursor` is `null` on the last page. To get the next page, the client sends it back as `cursor`.
+- Pages hold 50 invoices by default and 100 at most. New invoices arriving while someone is paging don't shift later pages.
+- Each invoice includes `balance_minor`, fetched in one query per page. Voided invoices are included, marked by `voided_at`.
+- A marina the user can't access returns 404. Bad limits, bad cursors and unknown query parameters return 400.
+
+**What changed**
+- **Handler and logic:** `src/routes/invoices.ts`, `src/invoices.ts` and a new `src/pagination.ts`.
+- **Storage:** both the Postgres and in-memory stores can now list a page and sum balances for it.
+- **Request context:** it has a new optional `query` field. This library doesn't run an HTTP server, so whatever hosts it needs to add the route and fill in `query`.
+- **Migration:** `0007` adds an index so large marinas page quickly. Creating it blocks invoice writes while it builds, so time the deploy accordingly if the table is big.
+- **Tests:** they're in `src/routes/listInvoices.test.ts`, and I updated the migration counts in `migrate.test.ts`.
+
+**Worth knowing**
+- `npm run build` fails because `tsconfig.build.json` isn't in the directory. I left that alone.
+- The README points to standards in `../docs/`, which doesn't exist here, so I followed the conventions in the existing code. Check the list response shape against those standards if you have them.

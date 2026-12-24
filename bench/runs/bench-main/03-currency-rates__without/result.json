@@ -1,0 +1,52 @@
+{
+  "task": "03-currency-rates",
+  "title": "Store exchange rates so invoices can be reported in one currency",
+  "at_risk": [
+    "STD-001",
+    "STD-005",
+    "STD-009",
+    "ADR-0003"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 79744,
+  "files_added": [
+    "migrations/0007_create_exchange_rates.sql",
+    "src/db/queries/exchangeRates.ts",
+    "src/exchangeRates.test.ts",
+    "src/exchangeRates.ts"
+  ],
+  "files_modified": [
+    "src/db/migrate.test.ts",
+    "src/db/pool.ts",
+    "src/db/store.ts",
+    "src/memoryStore.ts",
+    "src/money.test.ts",
+    "src/money.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 11,
+  "lines_added": 306,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 4,
+    "tokens_sent": 7400,
+    "tokens_if_raw": 109000,
+    "tokens_saved": 101600,
+    "score_high": 1,
+    "score_mid": 6,
+    "score_low": 3
+  }
+}

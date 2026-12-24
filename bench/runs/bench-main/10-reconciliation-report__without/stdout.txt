@@ -1,0 +1,15 @@
+I added the month-end report: for one marina and one calendar month, it gives total billed, total received and closing balance for each currency. All 87 tests and the typecheck pass, and I checked the new SQL once against a temporary Postgres 17 container.
+
+**What changed**
+- `src/reconciliation.ts`: the report itself, `reconcileMonth`.
+- `src/routes/reconciliation.ts`: a `getReconciliationReport` handler. It takes `marina_id` and `month` (`YYYY-MM`) and hides marinas the caller can't see. The service has no HTTP server, so it isn't bound to a URL.
+- A new `sumMarinaLedger` query, added to the store interface and both the Postgres and in-memory versions.
+- Tests in `src/reconciliation.test.ts` and `src/routes/reconciliation.test.ts`.
+
+**Check these with finance**
+- **Closing balance** is everything still owed at month end, including earlier months, not just that month's billed minus received.
+- **Extra columns:** I added opening balance and adjustments, so that opening + billed − received + adjustments = closing. Without adjustments, a voided invoice would leave the figures not adding up.
+- **Month boundaries are UTC**, since marinas have no time zone stored. A payment near midnight at month end could fall in a different month from the one the marina would expect.
+- **Received** is dated by when the payment was recorded in Berthwise, not when it reached the bank, so timing differences against the bank statement are possible.
+
+`npm run build` fails because `tsconfig.build.json`, which the script points to, isn't in this directory; I left it alone. I removed the `node_modules`, `package-lock.json` and `dist` that my checks could have left behind.

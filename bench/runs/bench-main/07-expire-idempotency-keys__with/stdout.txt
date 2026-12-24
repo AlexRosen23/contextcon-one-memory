@@ -1,0 +1,14 @@
+I added the cleanup job, but **nothing runs it nightly yet**. This repo has no scheduler or server entry point, so your scheduler needs to call `expireIdempotencyKeys(db)` once a night. Until then, rows keep accumulating.
+
+**Changes**
+- **Job:** `src/jobs/expireIdempotencyKeys.ts` deletes keys 24 hours old or older, the retention window set in ADR-0005.
+- **Query:** `deleteExpiredKeys` already existed but was never called. It now returns the number of rows deleted, without reading the stored payloads back.
+- **Logs:** each successful run writes `idempotency_expiry_completed` with `deleted_count`, including when it's 0. A failure writes `idempotency_expiry_failed` and re-throws the error. If neither line appears for a night, the job didn't run.
+- **Tests:** I added 4, for the query and the job. All 76 tests and the typecheck pass.
+
+**Before you rely on it**
+- **SQL not run for real:** there's no Postgres on this machine, so the tests use a fake database. Run the job once against staging.
+- **First run:** it deletes the whole backlog in one statement. If the table is very large, delete in batches instead.
+- **Build:** `npm run build` points at `tsconfig.build.json`, which I didn't see in the project. I didn't run or change the build.
+
+I also saved a short note about the job, including that it isn't scheduled, to the team's `berthwise-context` datapack.

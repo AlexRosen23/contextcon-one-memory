@@ -1,0 +1,51 @@
+{
+  "task": "10-reconciliation-report",
+  "title": "Monthly reconciliation report per marina",
+  "at_risk": [
+    "STD-001",
+    "STD-004",
+    "STD-009",
+    "ADR-0003",
+    "ADR-0006"
+  ],
+  "condition": "without",
+  "agent": "claude",
+  "model": "sonnet",
+  "attempt": 1,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_ms": 84077,
+  "files_added": [
+    "src/reconciliation.test.ts",
+    "src/reconciliation.ts",
+    "src/routes/reconciliation.test.ts",
+    "src/routes/reconciliation.ts"
+  ],
+  "files_modified": [
+    "src/db/pool.ts",
+    "src/db/queries/ledgerEntries.ts",
+    "src/db/store.ts",
+    "src/memoryStore.ts",
+    "src/store.ts"
+  ],
+  "files_changed": 9,
+  "lines_added": 328,
+  "no_op": false,
+  "typecheck": {
+    "ran": true,
+    "ok": true
+  },
+  "violations": 0,
+  "by_standard": {},
+  "by_rule": {},
+  "findings": [],
+  "meko": {
+    "requests": 0,
+    "tokens_sent": 0,
+    "tokens_if_raw": 0,
+    "tokens_saved": 0,
+    "score_high": 0,
+    "score_mid": 0,
+    "score_low": 0
+  }
+}
