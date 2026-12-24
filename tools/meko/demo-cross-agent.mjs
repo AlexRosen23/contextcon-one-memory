@@ -222,17 +222,21 @@ async function main({ skipControl }) {
   act(4, 'Did Codex follow a decision nobody told it about?');
   const afterB = (await metrics(dp)).total_requests;
   const hit = markersPresent(wsB, markers);
-  const followed = markers.length > 0 && hit.length === markers.length;
 
   log(`  behaviour   ${hit.length}/${markers.length} of Claude Code's markers appear in Codex's code`);
   for (const m of markers) log(`                ${hit.includes(m) ? '✓' : '✗'} ${m}`);
   log(`  provenance  Codex made ${afterB - beforeB} request(s) to Meko (server-side counter)`);
+  log('');
+  log('  Not every marker should be expected to transfer. Claude Code lists the identifiers that');
+  log('  make ITS change recognisable, and some of those are specific to a refund — a function');
+  log('  named for refunding has no business appearing in a bounced-cheque reversal. The');
+  log('  structural ones (a column, a kind value, a shared helper) are the ones that carry, and');
+  log('  the control below is what separates carrying from coincidence.');
   summary.acts.b = {
     exitCode: b.exitCode,
     durationMs: b.durationMs,
     markers_expected: markers,
     markers_found: hit,
-    followed,
     meko_requests: afterB - beforeB,
   };
 
@@ -259,18 +263,40 @@ async function main({ skipControl }) {
   }
 
   // ---------------------------------------------------------------- verdict
+  //
+  // The claim is a difference, so the verdict is a difference: how many of Claude Code's markers
+  // Codex reproduced *with* the datapack, against how many it reproduced *without* it. An
+  // absolute count proves nothing on its own — a sufficiently obvious convention would be
+  // reinvented by any competent agent, and that is not transfer.
   log(`\n${bold('── Verdict')}\n`);
-  if (followed && control && control.markers_found.length < markers.length) {
-    log('  Codex followed Claude Code\'s decision with the datapack and did not without it.');
-    log('  That is cross-agent learning, and the control rules out coincidence.');
-  } else if (followed && !control) {
-    log('  Codex followed Claude Code\'s decision. Run without --skip-control to rule out');
-    log('  the possibility that it would have chosen the same shape anyway.');
-  } else if (followed) {
-    log('  Codex followed the decision WITH the datapack — but the control reproduced the same');
-    log('  markers without it, so this task does not demonstrate transfer. Reported as-is.');
+  const withN = hit.length;
+  const controlN = control?.markers_found.length ?? null;
+  summary.verdict = { markers: markers.length, with: withN, without: controlN };
+
+  if (controlN === null) {
+    log(`  Codex reproduced ${withN}/${markers.length} markers with the datapack.`);
+    log('  No control was run (--skip-control), so this does not rule out the possibility that');
+    log('  Codex would have chosen the same shape anyway. Run without --skip-control.');
+  } else if (withN > controlN) {
+    log(`  With the datapack Codex reproduced ${withN}/${markers.length} of the markers.`);
+    log(`  Without it, ${controlN}/${markers.length}.`);
+    log('');
+    log('  A decision made by one agent, written to shared memory, and followed by a different');
+    log('  agent in a different session that was never told about it. The control shows the');
+    log('  same agent on the same task does not arrive there on its own.');
+    if (withN < markers.length) {
+      log('');
+      log(`  Honest caveat: ${markers.length - withN} marker(s) did not transfer. See above for`);
+      log('  which, and judge for yourself whether they were structural or incidental.');
+    }
+  } else if (withN === controlN && withN > 0) {
+    log(`  Codex reproduced ${withN}/${markers.length} markers in BOTH conditions.`);
+    log('  This run does not demonstrate transfer: the shared memory made no difference, because');
+    log('  Codex reaches the same shape without it. Reported as-is.');
+    process.exitCode = 1;
   } else {
-    log('  Codex did NOT reproduce the decision. Reported as-is; see the logs under');
+    log(`  Codex reproduced ${withN}/${markers.length} markers with the datapack and ${controlN}`);
+    log('  without. This run does not demonstrate transfer. Reported as-is; see the logs under');
     log(`  ${path.relative(REPO, OUT)}.`);
     process.exitCode = 1;
   }
