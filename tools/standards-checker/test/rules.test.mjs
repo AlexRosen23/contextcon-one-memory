@@ -122,12 +122,17 @@ describe('cli', () => {
   });
 
   it('prints one line per finding and a summary', () => {
+    // The clean summary must name the number of files SCANNED. Asserting that here is the point
+    // of the test: a success line that says "0 files" is indistinguishable from a gate that ran
+    // over nothing, and that ambiguity once cost an afternoon.
     const out = execFileSync(process.execPath, [cli, clean], { encoding: 'utf8' });
-    assert.equal(out, '0 findings across 0 files (0 rules)\n');
+    assert.match(out, /^0 findings across \d+ files scanned \(10 rules\)\n$/);
+    assert.ok(!out.includes('across 0 files'), 'a clean run must not look like a no-op');
+
     const result = run(path.join(violations, 'domain-errors'), '--base', violations, '--rules', 'domain-errors');
     const lines = result.stdout.trimEnd().split('\n');
     assert.match(lines[0], /^domain-errors\/src\/pay\.ts:2 {2}\[STD-003 domain-errors\] {2}\S/);
-    assert.equal(lines.at(-1), '6 findings across 1 file (1 rule)');
+    assert.match(lines.at(-1), /^6 findings in 1 of \d+ files? \(1 rule\)$/);
   });
 
   it('exits 2 on usage errors without writing to stdout', () => {
