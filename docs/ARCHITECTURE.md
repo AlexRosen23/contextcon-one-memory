@@ -195,3 +195,33 @@ recomputed by anyone.
   in-memory store for domain tests; nothing in this repository runs against Postgres.
 - **One agent in the benchmark.** The headline numbers are one agent and one model. The two-agent
   story is the cross-agent demo, which is a single scripted scenario rather than a sample.
+
+## Why the benchmark came out null, and what we did not do about it
+
+The ten tasks produced almost no standards violations in either condition. Two things follow, and
+the second one matters more than the first.
+
+**First, the explanation.** `sample-project` is a compliant codebase by construction — the checker
+reports zero findings across it, which is what makes it a usable baseline. But an agent asked to add
+a feature reads the surrounding code, and the surrounding code *is* the standards: money is already
+in minor units everywhere it looks, every error is already an `AppError` subclass, every handler
+already returns through `respond()`. Imitation gets an agent most of the way to conformance without
+any team context at all. The datapack is competing against a very strong baseline.
+
+This is a real finding about where shared memory helps. It helps least where the convention is
+visible in the code, and most where it is not: a decision that was *rejected* leaves no trace in the
+source tree. `ADR-0004` (no ORM) is the clearest case — nothing in a clean `src/` tells an agent
+that an ORM was considered and refused, which is why that rule exists in the checker and why
+`ADR-0006`'s deliberate gap is what the cross-agent demo exercises.
+
+**Second, what we deliberately did not do.** The obvious fix is to add a task that invites the
+rejected decision — "add a repository layer so we can swap the database later" would tempt an ORM
+directly, and the datapack would almost certainly win it.
+
+We did not add it. The tasks were written before any run, and adding an eleventh after seeing a null
+result — selected *because* it would produce a favourable one — is the exact move that makes a
+benchmark worthless. It is the difference between measuring and advertising.
+
+If that experiment is run later it belongs in its own section, labelled as a post-hoc probe chosen
+after the fact, and must never be averaged into the headline number. The ten-task result stands as
+it is: no measurable difference in violations, for the reason given above.
