@@ -1,0 +1,17 @@
+**Rate limiting is not delivered by me, and I changed no source code.** The workspace was removed while I was working, so I stopped. I haven't recreated it.
+
+**What happened**
+- **A second writer:** at 19:03:16, someone else added a rate limiter to the same workspace. I didn't check their work beyond reading `src/rateLimit.ts`.
+- **Workspace removed:** result files for `09-rate-limit__without` were written at 19:04:05, and by 19:04:46 the `workspace` folder was gone.
+- **Likely cause:** two benchmark harnesses are running at once, both as `node tools/bench/run.mjs … --run-id main`. PID 93866 started at 18:32 and PID 84986 at 18:58. I infer that they ran this task in the same folder; I haven't confirmed it.
+
+**What I did in the workspace**
+- Installed dependencies, then ran the baseline before writing anything: 72 tests passed and typecheck was clean. `npm run build` failed because `tsconfig.build.json` is missing. The other writer's source edits were already in place by then.
+- Wrote two test files, `src/rateLimit.test.ts` and `src/routes/rateLimit.test.ts`. I didn't check whether files with those names already existed, so **I may have overwritten the other writer's tests**.
+- My tests assumed a different interface (`take`) from the one the other writer built (`consume`). The 16 failures in my last runs don't show that their code is wrong.
+
+**Effect on the benchmark**
+- **This result is contaminated.** Whatever was captured for `09-rate-limit__without` may mix their code with my failing tests, so don't score it.
+- **Other runs to check:** anything run since 18:58 may have the same collision, including task 08 and `09-rate-limit__with`.
+
+**What to do:** stop one of the two harnesses, then rerun the affected tasks in fresh workspaces. I haven't stopped any process, because I can't tell which one you want to keep. While diagnosing this I listed the `bench/` folders and running processes outside the workspace, but I didn't open any result files.

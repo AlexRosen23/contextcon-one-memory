@@ -12,9 +12,19 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// Report a percentage only when the baseline is big enough for one to mean anything.
+//
+// This run finished 2 violations without the datapack and 1 with it. "50% fewer" is arithmetically
+// true and completely misleading: it is one incident, and one incident is noise. A benchmark that
+// dresses n=2 up as a percentage is doing PR, so below this floor the count is given as a count and
+// the reader is told why.
+const PCT_FLOOR = 10;
 const pct = (a, b) => {
   if (b === 0 && a === 0) return 'no violations in either condition';
   if (b === 0) return 'none to begin with';
+  if (b < PCT_FLOOR) {
+    return `a difference of ${b - a}, which is too few incidents to express as a percentage`;
+  }
   return `${Math.round(((b - a) / b) * 100)}% fewer`;
 };
 

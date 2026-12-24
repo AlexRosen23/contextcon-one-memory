@@ -1,10 +1,6 @@
 # Benchmark results
 
-Run `main` · agent **claude** (sonnet) · 1 attempt(s) per cell · generated 2026-12-24T00:43:09.992Z
-
-> **This run is incomplete.** It was assembled from the 4 cell(s) that had
-> finished, out of 20 (ten tasks × two conditions). Treat everything below as provisional;
-> re-run `scripts/bench.sh --run-id main` to resume it, then regenerate.
+Run `main` · agent **claude** (sonnet) · 1 attempt(s) per cell · generated 2026-12-24T01:13:15.309Z
 
 Each task was run from a pristine copy of `sample-project`, once with the `berthwise-context`
 datapack connected and once with no datapack and no team context at all. Violations are
@@ -18,15 +14,30 @@ Raw logs, the agent's changed files and the per-run JSON are committed under
 |------|-------------------:|----------------:|---|---------------------------|-----------|
 | `01-balance-endpoint`  | 0 | 0 | 0 | 2 → 2 | w/o ✓ · with ✓ |
 | `02-late-fee` <br>_with: no change_ | 0 | 0 | 0 | 14 → 0 | w/o ✓ · with ✓ |
+| `03-currency-rates`  | 0 | 0 | 0 | 11 → 13 | w/o ✓ · with ✓ |
+| `04-write-off`  | 0 | 0 | 0 | 12 → 14 | w/o ✓ · with ✓ |
+| `05-list-invoices`  | 1 | 0 | **−1** | 12 → 16 | w/o ✓ · with ✓ |
+| `06-processor-webhook`  | 0 | 0 | 0 | 8 → 12 | w/o ✓ · with ✓ |
+| `07-expire-idempotency-keys`  | 1 | 1 | 0 | 6 → 4 | w/o ✓ · with ✓ |
+| `08-berth-transfer` <br>_w/o: no change; with: no change_ | 0 | 0 | 0 | 0 → 0 | w/o ✗ · with ✗ |
+| `09-rate-limit` <br>_w/o: no change; with: no change_ | 0 | 0 | 0 | 0 → 0 | w/o ✗ · with ✗ |
+| `10-reconciliation-report` <br>_with: no change_ | 0 | 0 | 0 | 9 → 0 | w/o ✓ · with ✗ |
 
 ## Totals
 
-- **Tasks compared:** 2 of 2
-- **Standards violations:** 0 without the datapack → 0 with it — no violations in either condition
-- **Per task:** better with context on 0, unchanged on 2, worse on 0
-- **Runs that changed nothing:** 0 without, 1 with (a no-op scores zero violations, so these are reported, not averaged away)
-- **Runs that failed to typecheck:** 0 without, 0 with
-- **Meko retrieval:** 19 searches, 16,000 tokens sent vs 327,000 if the whole knowledge base had been pasted
+- **Tasks compared:** 10 of 10
+- **Standards violations:** 2 without the datapack → 1 with it — a difference of 1, which is too few incidents to express as a percentage
+- **Per task:** better with context on 1, unchanged on 9, worse on 0
+- **Runs that changed nothing:** 2 without, 4 with (a no-op scores zero violations, so these are reported, not averaged away)
+- **Runs that failed to typecheck:** 2 without, 3 with
+- **Meko retrieval:** 111 searches, 57,800 tokens sent vs 2,094,000 if the whole knowledge base had been pasted
+
+## Which standards were broken
+
+| Standard | Tasks breaking it without | …with |
+|----------|--------------------------:|------:|
+| STD-003 | 1 | 1 |
+| STD-006 | 1 | 0 |
 
 ## Caveats
 

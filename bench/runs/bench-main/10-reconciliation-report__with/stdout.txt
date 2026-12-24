@@ -1,0 +1,22 @@
+The monthly reconciliation report was written, but this run was shared with a second agent, and the workspace has since been deleted. The result is saved in `bench/runs/bench-main/10-reconciliation-report__with/changed/`.
+
+**What changed**
+- **Report:** `GET /marinas/:marina_id/reconciliations/:month`, with the month as `YYYY-MM`. The logic is in `src/reconciliation.ts` and the route in `src/routes/reconciliations.ts`, each with a test file.
+- **Data access:** one new ledger query, plus `sumMarinaLedger` in the Postgres and in-memory stores.
+- **Per currency:** opening balance + billed − received + adjusted = closing balance. I added opening and adjusted so finance can see why the closing figure is what it is.
+
+**The collision**
+- A second copy of the bench runner (`--run-id main`) started another agent on this task in the same folder. Our edits left duplicate definitions that didn't typecheck, so I stopped writing and the other agent merged them.
+- That agent's runner then saved the files and removed the folder. **Rerun this task before counting it in your benchmark.** I saved a note about this to memory.
+- My own runner no longer appeared to be running either, so it may not record this run.
+
+**What was checked**
+- The saved result shows the typecheck passing and no standards violations.
+- The other agent reported all 88 tests passing and the query working against a temporary Postgres 17. I couldn't rerun either after the merge.
+- `npm run build` already failed before the merge because `tsconfig.build.json` is missing.
+
+**Check with finance**
+- **Voided invoices:** they still count in "billed", and the void shows under "adjusted".
+- **Month boundaries:** months run on UTC because marinas have no time zone stored, so entries near midnight at month end may not match the bank's month.
+- **Received:** this is what Berthwise recorded, on the date it was recorded, not when the bank cleared it.
+- **Refunds and write-offs:** other agents' notes describe these as new ledger entry types that aren't in this code. When they're merged, the typecheck will fail until each one is assigned to a figure; refunds should reduce "received".

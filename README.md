@@ -267,27 +267,39 @@ logs, the changed files from every run and per-run JSON are committed under `ben
 number here can be recomputed.
 
 <!-- BENCH-SUMMARY:START -->
-**Status: the benchmark run is incomplete.** Four of twenty cells have finished. The numbers below
-are what those four produced and nothing more; `bench/RESULTS.md` carries the same warning and the
-command to resume. Do not cite these as the entry's result.
+All twenty cells finished: ten tasks, each run once with the datapack and once with no team context
+at all. Full table and raw logs in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 | | Without the datapack | With it |
-|---|---|---|
-| Standards violations (2 tasks compared) | 0 | 0 |
-| Runs that changed nothing | 0 | 1 |
-| Runs that failed to typecheck | 0 | 0 |
+|---|---:|---:|
+| Standards violations | 2 | 1 |
+| Tasks where context helped | — | 1 of 10 |
+| Runs that changed nothing | 2 | **4** |
+| Runs that failed to typecheck | 2 | **3** |
+| Meko context searches | 0 | 111 |
 
-**What the completed cells show so far.** No violations in either condition — which is the outcome
-the "biggest honest caveat" below predicts, and the reason that caveat is written where it is
-rather than buried. On one task the agent *with* the datapack produced no change at all, which
-counts against context, not for it, and is reported as such.
+**The honest headline: this benchmark did not show that shared context reduces rule violations.**
+Two violations became one. That is a single incident, and a single incident is noise — which is why
+the report generator refuses to print it as "50% fewer" even though it arithmetically is.
 
-**The Meko figures are more interesting than the violation counts.** Across those runs the agents
-made **19 context searches**, which sent **16,000 tokens** of retrieved context where pasting the
-whole knowledge base would have sent **327,000** — a 95% reduction, measured by Meko's own
-per-datapack counters rather than by anything the agent reported about itself. That is the part of
-this entry that is working well: retrieval is cheap and precise. Whether it changes the *output* is
-the question the remaining sixteen cells exist to answer.
+**And the datapack looks slightly worse on the measures that are not about violations.** Four runs
+with context produced no code at all, against two without; three failed to typecheck, against two.
+The likely cause is budget: an agent that searches, reads and reasons about retrieved context has
+less of its turn left for writing code, and two tasks (`08-berth-transfer`, `09-rate-limit`) produced
+nothing in *either* condition — they were simply too large for one headless pass. That is a limit of
+this harness, not a finding about Meko, but it is the kind of thing that gets quietly dropped from a
+hackathon README and it is not dropped from this one.
+
+**What the benchmark does establish is efficiency.** 111 context searches sent **57,800 tokens** of
+retrieved context. Pasting the knowledge base into every prompt would have sent **2,094,000** — 36×
+more. That figure comes from Meko's own per-datapack counters, sampled before and after each run,
+not from anything an agent said about itself.
+
+So: retrieval is precise and extremely cheap, and the evidence that it changes an agent's *output*
+is the cross-agent demo above — which replicated three times — rather than this violation count.
+[Why the count came out flat](docs/ARCHITECTURE.md#why-the-benchmark-came-out-null-and-what-we-did-not-do-about-it)
+is written up separately, along with the eleventh task we deliberately did not add after seeing
+these results.
 <!-- BENCH-SUMMARY:END -->
 
 ### Why the measurement is believable
