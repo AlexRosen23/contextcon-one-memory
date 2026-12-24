@@ -140,8 +140,10 @@ function linesAdded(workspace, changed) {
 // ------------------------------------------------------------------ scoring
 
 function scoreChangedFiles(workspace, changed) {
+  // package.json is included because ADR-0004 is broken by adding a dependency, not by writing a
+  // line of TypeScript.
   const targets = [...changed.added, ...changed.modified].filter((f) =>
-    /\.(ts|tsx|mts|cts|sql)$/.test(f),
+    /(\.(ts|tsx|mts|cts|sql|prisma)|(^|\/)package\.json)$/.test(f),
   );
   if (targets.length === 0) {
     return { findings: [], summary: { findings: 0, files_scanned: 0, by_standard: {}, by_rule: {} } };

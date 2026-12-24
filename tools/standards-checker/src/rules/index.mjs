@@ -6,6 +6,7 @@ import handlerShape from './handler-shape.mjs';
 import migrationNaming from './migration-naming.mjs';
 import moneyMinorUnits from './money-minor-units.mjs';
 import noAny from './no-any.mjs';
+import noOrm from './no-orm.mjs';
 import structuredLogging from './structured-logging.mjs';
 import testLayout from './test-layout.mjs';
 import timestamps from './timestamps.mjs';
@@ -21,5 +22,6 @@ export const RULES = Object.fromEntries(
     noAny, // STD-007
     handlerShape, // STD-008
     timestamps, // STD-009
+    noOrm, // ADR-0004
   ].map((rule) => [rule.id, rule]),
 );

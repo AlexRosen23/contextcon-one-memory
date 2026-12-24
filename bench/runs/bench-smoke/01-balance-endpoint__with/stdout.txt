@@ -1,0 +1,12 @@
+I added an outstanding balance read for one invoice. Typecheck passes and all 77 tests pass, including the 5 new ones.
+
+**What changed**
+- **Handler:** `getInvoiceBalance` in `src/routes/invoices.ts`, built the same way as `getInvoice`. It checks the caller, hides invoices from other marinas as not found, and sums the ledger rather than storing a balance (ADR-0006).
+- **Response:** `200` with `{ "balance": { "invoice_id", "balance_minor", "currency" } }`. `balance_minor` is in integer minor units, so 4500 USD means $45.00 (STD-001).
+- **Tests:** in `src/routes/invoices.test.ts`, covering an unpaid invoice, partial payments, a void invoice (0 owed), another marina's invoice (404) and missing credentials (401).
+
+**To check**
+- **Path:** the service has handlers but no router or HTTP server, so nothing registers a URL. The intended path, `GET /invoices/:invoice_id/balances`, is only in the handler's comment. I made it plural to follow the team's API conventions, so change it if your router expects `/balance`.
+- **Overlap:** `getInvoice` already returns `balance_minor` with the invoice. The new read gives just the balance, identifier and currency.
+
+I installed dependencies to run the checks, so there is now a `node_modules` folder in the directory. I didn't create a lockfile.

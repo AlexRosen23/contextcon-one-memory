@@ -62,3 +62,18 @@ without the type benefit.
   against a migrated database.
 - Adding a column means editing a migration, a row type and a query — three files, by hand. We
   accepted this explicitly in exchange for having no schema DSL.
+
+## How this is checked
+
+Unusually for a decision record, this one is enforced mechanically.
+`tools/standards-checker` reports `no-orm` (standard `ADR-0004`) when it finds:
+
+- any of the packages named above in `dependencies`, `devDependencies` or `peerDependencies`;
+- an `import` or `require` of one in TypeScript under `src/`;
+- a `*.prisma` schema file.
+
+It is checked precisely because it is the one rule here that cannot be satisfied by imitating the
+surrounding code. A compliant `src/` tree contains no evidence that an ORM was *rejected* — a
+decision not to adopt something leaves no trace in what was written — so this is the sharpest
+available test of whether a contributor, human or agent, actually read the team's decisions.
+

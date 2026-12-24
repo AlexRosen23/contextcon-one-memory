@@ -5,7 +5,9 @@ import { loadSource } from './source.mjs';
 import { RULES } from './rules/index.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage']);
-const EXTENSIONS = /\.(ts|tsx|mts|cts|sql)$/;
+// package.json and *.prisma are here for the ADR-0004 rule: an ORM arrives as a dependency or a
+// schema file, not as a line of TypeScript.
+const EXTENSIONS = /(\.(ts|tsx|mts|cts|sql|prisma)|(^|\/)package\.json)$/;
 
 const toPosix = (p) => p.split(path.sep).join('/');
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);

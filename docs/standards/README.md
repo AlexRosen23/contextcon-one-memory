@@ -26,6 +26,13 @@ by reading the source text, it does not belong in this directory — it belongs 
 | [STD-008](STD-008-handler-shape.md) | Handlers return through `respond()`, never touch `res` directly | `handler-shape` |
 | [STD-009](STD-009-timestamps.md) | Timestamps are UTC ISO-8601 strings on `*_at` fields | `timestamps` |
 
+One decision record is also checked mechanically, because it is the only rule that cannot be
+satisfied by imitating nearby code:
+
+| ID | Decision | Checked by rule |
+|----|----------|-----------------|
+| [ADR-0004](../decisions/ADR-0004-no-orm-hand-written-sql.md) | No ORM and no query builder | `no-orm` |
+
 ## How these are enforced
 
 1. **Locally and in review** by `tools/standards-checker`, which reports one finding per

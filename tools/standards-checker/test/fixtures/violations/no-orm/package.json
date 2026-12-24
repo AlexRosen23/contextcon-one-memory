@@ -1,0 +1,12 @@
+{
+  "name": "@quillhaven/violating",
+  "private": true,
+  "_note": "EXPECT no-orm: 2 — drizzle-orm in dependencies, prisma in devDependencies",
+  "dependencies": {
+    "pg": "^8.11.0",
+    "drizzle-orm": "^0.30.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.0.0"
+  }
+}

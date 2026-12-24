@@ -181,3 +181,48 @@ describe('money-minor-units name matching', () => {
     );
   });
 });
+
+// ADR-0004 is the only rule here that checks a decision rather than a style. It matters for the
+// benchmark: every other rule can be satisfied by imitating the surrounding code, so this is the
+// sharpest test of whether an agent consulted the team's context at all.
+describe('no-orm (ADR-0004)', () => {
+  const ormFindings = (files) => findingsIn(files).filter((f) => f.rule === 'no-orm');
+
+  it('reports an ORM added to package.json', () => {
+    const f = ormFindings({
+      'package.json': JSON.stringify({ dependencies: { pg: '^8', 'drizzle-orm': '^0.30' } }),
+      'src/index.ts': 'export const x = 1;\n',
+    });
+    assert.equal(f.length, 1);
+    assert.match(f[0].message, /drizzle-orm/);
+  });
+
+  it('reports an ORM imported in src/', () => {
+    const f = ormFindings({
+      'package.json': '{}',
+      'src/repo.ts': "import knex from 'knex';\nexport const db = knex({});\n",
+    });
+    assert.equal(f.length, 1);
+    assert.match(f[0].message, /knex/);
+  });
+
+  it('ignores an ORM named only in a comment', () => {
+    assert.deepEqual(
+      ormFindings({
+        'package.json': '{}',
+        'src/repo.ts': "// we deliberately do not import 'knex' here, see ADR-0004\nexport const a = 1;\n",
+      }),
+      [],
+    );
+  });
+
+  it('accepts pg, which ADR-0004 permits', () => {
+    assert.deepEqual(
+      ormFindings({
+        'package.json': JSON.stringify({ dependencies: { pg: '^8.11.0' } }),
+        'src/pool.ts': "import { Pool } from 'pg';\nexport const pool = new Pool();\n",
+      }),
+      [],
+    );
+  });
+});
